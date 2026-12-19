@@ -38,6 +38,9 @@ a reviewer from the sangat should read every string in context. In particular, c
 - The language comes from, in order: the learner's choice (the English/ਪੰਜਾਬੀ buttons in the
   header, remembered in a `lang` cookie and on their account), then the browser's language.
   Links can force it: `/pa/courses` opens Punjabi and then shows the normal address.
+- Sign-in emails use the language chosen on that device, else the language saved on the
+  account (recorded at sign-up and whenever the person switches), else the browser's. Punjabi
+  emails repeat the message in English underneath. The text is under `email.*`.
 - Course content (titles, lesson text, quiz questions) has its own English and optional
   Punjabi fields in the course builder. Where a teacher hasn't written Punjabi, English is shown.
 

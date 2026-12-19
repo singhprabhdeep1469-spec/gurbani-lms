@@ -1,6 +1,7 @@
 import { expect, test } from "@playwright/test";
-import { addShabadBlock, addVideoBlock, cleanup, insertPublishedCourse, insertSourcedLine, removeSourcedLine } from "./fixtures";
-import { signUpAndOnboard } from "./helpers";
+import { addShabadBlock, addVideoBlock, cleanup, userLocale, insertPublishedCourse, insertSourcedLine, removeSourcedLine } from "./fixtures";
+import { readFile, rm } from "node:fs/promises";
+import { mailFile, signUpAndOnboard } from "./helpers";
 
 const run = String(Date.now());
 const prefix = `e2e-io-${run}`;
@@ -52,6 +53,57 @@ test.describe("Punjabi interface", () => {
     await expect(page.getByText("Teaching text 1")).toBeVisible();
     await expect(page.getByRole("link", { name: "ਆਪਣੀ ਤਰੱਕੀ ਸੰਭਾਲਣ ਲਈ ਸਾਈਨ ਇਨ ਕਰੋ" })).toBeVisible();
   });
+});
+
+test("sign-in emails come in the person's language", async ({ browser }) => {
+  const email = `${prefix}-pa@example.test`;
+  const readMail = async () => {
+    const mail = await readFile(mailFile(email), "utf8");
+    return { subject: mail.split("\n")[0], link: mail.match(/https?:\/\/\S+/)![0], text: mail };
+  };
+
+  // Sign up from a Punjabi browser, through the Punjabi pages.
+  const pa = await browser.newContext({ locale: "pa-IN" });
+  const page = await pa.newPage();
+  await rm(mailFile(email), { force: true });
+  await page.goto("/sign-in");
+  await page.getByLabel("ਈਮੇਲ ਪਤਾ").fill(email);
+  await page.getByRole("button", { name: "ਮੈਨੂੰ ਸਾਈਨ-ਇਨ ਲਿੰਕ ਭੇਜੋ" }).click();
+  await expect(page).toHaveURL(/\/sign-in\/check-email/);
+  let mail = await readMail();
+  expect(mail.subject).toBe("ਤੁਹਾਡਾ ਸਾਈਨ-ਇਨ ਲਿੰਕ");
+  expect(mail.text).toContain("Your sign-in link"); // English copy underneath
+  await page.goto(mail.link);
+  await expect(page).toHaveURL(/\/welcome/);
+  for (const name of ["adult", "terms", "privacy"]) await page.locator(`input[name="${name}"]`).check();
+  await page.getByRole("button", { name: "ਜਾਰੀ ਰੱਖੋ" }).click();
+  await expect(page).toHaveURL(/\/dashboard/);
+  expect(await userLocale(email)).toBe("pa");
+  await pa.close();
+
+  // Later, from a new device with an English browser and no language chosen: the account's language wins.
+  const en = await browser.newContext({ locale: "en-GB" });
+  const page2 = await en.newPage();
+  await rm(mailFile(email), { force: true });
+  await page2.goto("/sign-in");
+  await page2.getByLabel("Email address").fill(email);
+  await page2.getByRole("button", { name: "Email me a sign-in link" }).click();
+  await expect(page2).toHaveURL(/\/sign-in\/check-email/);
+  mail = await readMail();
+  expect(mail.subject).toBe("ਤੁਹਾਡਾ ਸਾਈਨ-ਇਨ ਲਿੰਕ");
+
+  // Choosing English on this device then wins for this device.
+  await page2.getByTestId("language-switcher").getByRole("button", { name: "English" }).click();
+  await expect.poll(async () => (await en.cookies()).find((c) => c.name === "lang")?.value).toBe("en");
+  await rm(mailFile(email), { force: true });
+  await page2.goto("/sign-in");
+  await page2.getByLabel("Email address").fill(email);
+  await page2.getByRole("button", { name: "Email me a sign-in link" }).click();
+  await expect(page2).toHaveURL(/\/sign-in\/check-email/);
+  mail = await readMail();
+  expect(mail.subject).toBe("Your sign-in link");
+  expect(mail.text).not.toMatch(/[\u0A00-\u0A7F]/);
+  await en.close();
 });
 
 test("save a course, study and complete a lesson offline, then sync", async ({ page, context }) => {

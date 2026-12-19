@@ -1,5 +1,7 @@
 "use server";
+import { cookies, headers } from "next/headers";
 import { redirect } from "next/navigation";
+import { chooseLocale, LOCALE_COOKIE } from "@/i18n";
 import { z } from "zod";
 import { PRIVACY_VERSION, TERMS_VERSION } from "@/lib/legal";
 import { db } from "@/server/db";
@@ -18,8 +20,13 @@ export async function acceptWelcome(_: WelcomeState, form: FormData): Promise<We
   const parsed = schema.safeParse(Object.fromEntries(form));
   if (!parsed.success) return { error: true };
 
+  // Remember the language they signed up in, for emails and other devices.
+  const locale = chooseLocale({
+    cookie: `${LOCALE_COOKIE}=${(await cookies()).get(LOCALE_COOKIE)?.value ?? ""}`,
+    acceptLanguage: (await headers()).get("accept-language"),
+  });
   await db.$transaction([
-    db.user.update({ where: { id: user.id }, data: { adultConfirmedAt: new Date() } }),
+    db.user.update({ where: { id: user.id }, data: { adultConfirmedAt: new Date(), locale } }),
     db.consentRecord.createMany({
       data: [
         { userId: user.id, kind: "TERMS", version: TERMS_VERSION },

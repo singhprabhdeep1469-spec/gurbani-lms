@@ -437,6 +437,11 @@ const en = {
     loadVideo: "Load video",
     videoNotice: "The video loads from {host}, which may set cookies and uses more data.",
   },
+  email: {
+    signInSubject: "Your sign-in link",
+    signInBody: "Use this link to sign in to {app}. It works once and expires in {minutes} minutes.",
+    signInIgnore: "If you did not ask for this, you can ignore this email.",
+  },
   legal: { terms: "Terms of Use", privacy: "Privacy Policy", draft: "Draft — must be reviewed by a qualified person before launch." },
 } as const;
 

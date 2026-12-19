@@ -164,7 +164,6 @@ recordings that no lesson uses after a day.
 
 - Teachers can't yet see their learners' progress. That comes with cohorts.
 - The Punjabi interface text is a draft and still needs checking by a fluent speaker (see TRANSLATING.md).
-- Sign-in emails are in English only.
 - Offline: only lessons and their reference recordings are saved; the dashboard, practice,
   quizzes and Sehaj Paath need a connection.
 

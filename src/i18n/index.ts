@@ -69,5 +69,25 @@ export function negotiateLocale(header: string | null): Locale {
 
 export const LOCALE_COOKIE = "lang";
 
+/** The `lang` cookie's value from a raw Cookie header, if it names a supported locale. */
+export function localeFromCookieHeader(cookie: string | null | undefined): Locale | null {
+  const match = cookie?.match(new RegExp(`(?:^|;\\s*)${LOCALE_COOKIE}=([^;]*)`));
+  if (!match) return null;
+  try {
+    const value = decodeURIComponent(match[1]);
+    return isLocale(value) ? value : null;
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * Language for something outside a page (an email, a server action): the choice made on
+ * this device, then the one saved on the account, then the browser's language.
+ */
+export function chooseLocale(opts: { cookie?: string | null; stored?: string | null; acceptLanguage?: string | null }): Locale {
+  return localeFromCookieHeader(opts.cookie) ?? (isLocale(opts.stored) ? opts.stored : null) ?? negotiateLocale(opts.acceptLanguage ?? null);
+}
+
 /** BCP-47 tag for dates and numbers. "pa-IN" gives Gurmukhi month names. */
 export const dateLocale = (locale: string) => (locale === "pa" ? "pa-IN" : "en-GB");
