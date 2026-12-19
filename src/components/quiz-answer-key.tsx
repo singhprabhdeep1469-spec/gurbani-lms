@@ -19,14 +19,14 @@ export async function QuizAnswerKey({ blockId, locale, t }: { blockId: string; l
           <li key={q.id} data-testid="answer-key-question">
             <p className="font-medium">{i + 1}. {pickText(q.prompt, locale).text}</p>
             {q.type === "MCQ" && (
-              <ul className="pl-4">
+              <ul className="ps-4">
                 {(mcqOptionsSchema.parse(q.options) as McqOption[]).map((o) => (
                   <li key={o.id}>{o.id === q.answer ? "✓ " : "· "}{pickText(o.text, locale).text}</li>
                 ))}
               </ul>
             )}
             {q.type === "MATCHING" && (
-              <ul className="space-y-1 pl-4">
+              <ul className="space-y-1 ps-4">
                 {pairs.get(q.id)!.map((p) => (
                   <li key={p.id} className="flex flex-wrap items-center gap-3">
                     <TermView term={resolveTerm(p.left, resolved)} t={t} /> → {pickText(p.right, locale).text}

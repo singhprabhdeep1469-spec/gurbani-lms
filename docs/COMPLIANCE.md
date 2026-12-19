@@ -28,6 +28,12 @@
 | Only the latest unanswered take is kept | sending a new take deletes earlier takes the teacher hasn't answered |
 | Uploads are checked by content, not by the browser's claim | file signature check; size limits 2 MB (learner) and 5 MB (reference) |
 | Revocation reasons are private | stored on the certificate and in `AuditLog`; the public page only says "revoked" and the date |
+| Language choice is a preference cookie | `lang` cookie (1 year, first-party, holds only `en` or `pa`); also stored as the account's locale. Set only when the person picks a language or opens a `/pa/` link |
+| Offline copies are opt-in and expire | nothing is stored on the device until the learner presses "Save for offline"; copies expire after 30 days; "Remove from this device" deletes them |
+| Offline copies respect source licences | the save is refused unless every source shown in the course allows offline storage (`ContentSource.allowOffline`) |
+| Device data is cleared when the account changes | sign-out deletes saved pages and the progress queue (after trying to send it, with a warning if it can't); a different or signed-out account on the next visit also clears them. Device data is tagged with a one-way key derived from the account, never the account id |
+| Offline progress goes only to the account that made it | each queued update carries that key and is sent only while the same person is signed in |
+| Third-party video only on request | YouTube/Vimeo players load only after "Load video", with a notice that the site may set cookies; YouTube uses the privacy-enhanced domain |
 | No ads, no tracking scripts | none included; keep it that way |
 
 ## Age: why MVP self sign-up is 18+ (changed from the "adults and teens" default)
@@ -52,3 +58,5 @@ a lawyer has reviewed that flow.
 5. How long to keep learner recordings and quiz answers.
 6. Certificates: the MVP asks for an explicit acknowledgement before a name is published at a verification URL (see the table above). A reviewer should confirm this is enough, and whether deleting an account (which deletes its certificates, so old links then say "no certificate") is the right behaviour, or whether a "withdraw certificate" option without deleting the account is needed.
 7. Voice recordings: is a recording of someone reading aloud "biometric" data anywhere we operate? We never use it to identify people, which under GDPR keeps it out of the special categories, but this should be confirmed for India (DPDP) and the US states with biometric laws (e.g. Illinois BIPA). Is 90 days the right retention period?
+8. Cookies: the only non-essential-looking cookie is `lang` (language preference the person chose). We treat it as strictly necessary to provide the service they asked for, so there is no cookie banner. A reviewer should confirm this under UK PECR / the EU ePrivacy rules, and confirm that loading a YouTube or Vimeo player after a click-through notice is enough.
+9. Shared devices: lessons saved for offline use stay readable on the device for up to 30 days until the person signs out or removes them. They contain the course and that person's lesson-completion ticks, nothing else. Is the notice on the save button enough, or should saving warn about shared devices?

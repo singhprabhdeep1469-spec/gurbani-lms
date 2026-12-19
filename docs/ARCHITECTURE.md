@@ -65,7 +65,7 @@ flowchart LR
 exactly which text learners saw (checksum + fetch date), keeps working if the API is
 slow, and keeps page views off a free community API. Whether we may *store* and
 *cache offline* depends on BaniDB's terms. That is recorded per source in
-`ContentSource.allowOffline` and checked before the viewer increment (see
+`ContentSource.allowOffline`, which the offline-save API enforces (see
 [CONTENT_SOURCING.md](CONTENT_SOURCING.md)).
 
 ## 3. Tech stack and why
@@ -81,8 +81,8 @@ slow, and keeps page views off a free community API. Whether we may *store* and
 | Search | **Postgres FTS + `firstLetters` index** to start | Enough for one Granth (about 60k lines). Move to Meilisearch only if latency requires it. |
 | Media | **Cloudflare R2 + CDN** | No egress fees, which matters for audio-heavy learning. Audio as Opus (with AAC fallback for older iOS). Video as HLS when needed, or YouTube/Vimeo unlisted for teachers' recordings. |
 | Email | Resend (any SMTP works) | Generous free tier; swappable in `src/server/mail.ts`. |
-| Offline | Service worker + IndexedDB outbox | Lessons/audio cached per download; progress ops carry a `clientOpId` so replays are idempotent. |
-| i18n | String catalogs in `src/i18n/messages/*` | No library lock-in yet; ICU plurals can come in via `next-intl` in the i18n increment. |
+| Offline | Hand-written service worker (`public/sw.js`) + IndexedDB outbox | No library: about 120 lines we can read. Pages are network-first; only courses a learner saves are stored, and only if every shown source has `allowOffline`. Progress ops carry a `clientOpId` so replays are idempotent. |
+| i18n | String catalogs in `src/i18n/messages/*`, `[lang]` root segment | The proxy rewrites each address to `/{lang}/…` from the `lang` cookie or browser language, so addresses stay the same in every language and pages stay cacheable per language. Missing translations fall back to English. No library: plurals are avoided in wording for now (see [TRANSLATING.md](TRANSLATING.md)). |
 | Tests | Vitest (unit) + Playwright (e2e) | Playwright drives the real magic-link flow via a dev mailbox. |
 | CI | GitHub Actions | Lint, typecheck, unit, build, e2e against a Postgres service. |
 | Hosting | Vercel Hobby **or** Fly.io + Neon free tier + R2 | About $0–20/month at pilot scale. For a non-profit, Vercel's Hobby tier is non-commercial use only, so check its terms (Fly.io avoids the question). |
@@ -172,7 +172,7 @@ gurbani-lms/
 | 5 | **Quizzes + spaced repetition** ✅ | MCQ, matching, reflections; SM-2 vocab review |
 | 6 | **Gurmukhi audio practice** ✅ | Recitation block: text to read (teacher-typed Gurmukhi letters/words, or verified Gurbani line ids), teacher reference recording (reciter named + rights confirmed, checked in course review), record-and-compare in the browser (Opus ~24 kbit/s, AAC on Safari, file fallback), opt-in send to teacher with voice notice, teacher feedback, 90-day expiry, local or S3/R2 storage |
 | 7 | **Certificates** ✅ | All lessons done + every quiz ≥ 70% → learner-chosen name, unguessable code, public `/verify/<code>` page (noindex), printable HTML certificate, PDF for Latin-script names, revoke with private reason + audit log |
-| 8 | i18n + offline | Punjabi UI, Gurmukhi fonts tested, PWA download-for-offline, progress outbox, low-bandwidth mode |
+| 8 | **i18n + offline** ✅ | Punjabi UI (draft, needs native review) with English fallback, language from choice → cookie → browser, `/pa/` links; self-hosted Gurmukhi font; logical CSS ready for RTL; installable PWA; learner-chosen "Save for offline" per course (only if every shown source allows offline, 30-day expiry); offline page; progress outbox synced to `/api/progress`; device data cleared on sign-out or account change; click-to-load video |
 
 ### Phase 2 (after pilot)
 

@@ -191,3 +191,50 @@ export function insertExpiredRecording(userEmail: string) {
     return { id, file };
   });
 }
+
+/** A placeholder line from its own source, with the source's offline permission set as given. */
+export function insertSourcedLine(id: string, allowOffline: boolean) {
+  const sourceId = `e2e-src-${id}`;
+  return withDb(async (c) => {
+    await c.query(
+      `INSERT INTO "ContentSource" (id, key, provider, kind, attribution, "licenseStatus", "allowOffline")
+       VALUES ($1, $2, 'E2E fixture', 'GURBANI_TEXT', $3, 'VERIFIED_ALLOWED', $4)`,
+      [sourceId, `e2e:${id}`, `E2E source ${id}`, allowOffline],
+    );
+    await c.query(`INSERT INTO "GurbaniShabad" (id, "sourceId", "angStart", "angEnd") VALUES ($1, $2, 997, 997)`, [`${id}:shabad`, sourceId]);
+    await c.query(
+      `INSERT INTO "GurbaniLine" (id, "sourceId", "shabadId", ang, "orderInShabad", gurmukhi, checksum)
+       VALUES ($1, $2, $3, 997, 1, '[test fixture line, not Gurbani]', 'fixture')`,
+      [`${id}:line`, sourceId, `${id}:shabad`],
+    );
+    return { lineId: `${id}:line`, attribution: `E2E source ${id}` };
+  });
+}
+
+export function removeSourcedLine(id: string) {
+  return withDb(async (c) => {
+    await c.query(`DELETE FROM "GurbaniLine" WHERE id = $1`, [`${id}:line`]);
+    await c.query(`DELETE FROM "GurbaniShabad" WHERE id = $1`, [`${id}:shabad`]);
+    await c.query(`DELETE FROM "ContentSource" WHERE id = $1`, [`e2e-src-${id}`]);
+  });
+}
+
+/** Appends a scripture block showing the given line to a lesson. */
+export function addShabadBlock(lessonId: string, lineId: string) {
+  return withDb((c) =>
+    c.query(
+      `INSERT INTO "LessonBlock" (id, "lessonId", position, type, "contentKind", data) VALUES ($1, $2, 2, 'SHABAD', 'SCRIPTURE', $3)`,
+      [`${lessonId}-shabad`, lessonId, JSON.stringify({ lineIds: [lineId] })],
+    ),
+  );
+}
+
+/** Appends a YouTube video block to a lesson. */
+export function addVideoBlock(lessonId: string) {
+  return withDb((c) =>
+    c.query(
+      `INSERT INTO "LessonBlock" (id, "lessonId", position, type, "contentKind", data) VALUES ($1, $2, 3, 'VIDEO', 'TEACHING', $3)`,
+      [`${lessonId}-video`, lessonId, JSON.stringify({ url: "https://www.youtube.com/watch?v=e2eTestVid0", title: { en: "Test video" }, transcript: { en: "Test transcript" } })],
+    ),
+  );
+}

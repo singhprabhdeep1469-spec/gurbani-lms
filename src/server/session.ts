@@ -1,4 +1,5 @@
 import "server-only";
+import { createHash } from "node:crypto";
 import { headers } from "next/headers";
 import { notFound, redirect } from "next/navigation";
 import { cache } from "react";
@@ -78,4 +79,13 @@ export async function requirePermission(
   const user = await requireUser();
   if (!can(user.grants, permission, scope)) notFound();
   return user;
+}
+
+/**
+ * Opaque per-account key for the device's offline data (saved pages, progress outbox),
+ * so a different account on the same browser never sees or sends someone else's.
+ * Not the user id itself; it reveals nothing about the account.
+ */
+export function offlineOwnerKey(userId: string) {
+  return createHash("sha256").update(`offline-owner:${userId}`).digest("hex").slice(0, 16);
 }

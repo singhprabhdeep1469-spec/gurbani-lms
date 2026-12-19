@@ -129,9 +129,33 @@ deleted. Once a day, either run `npm run audio:purge` on the server, or call
 host's scheduler (Vercel Cron sends GET, which also works). It also removes uploaded reference
 recordings that no lesson uses after a day.
 
+## Languages and offline use
+
+- **Language.** Everyone can switch between English and ਪੰਜਾਬੀ with the buttons in the header.
+  The choice is remembered. A link that starts with `/pa/` (for example `/pa/courses/<slug>`)
+  opens in Punjabi, which is handy for sharing with a Punjabi-speaking class.
+- **Write Punjabi versions of your course text** in the course builder's "(Punjabi, optional)"
+  fields. Where you don't, learners using Punjabi see your English text.
+- **Saving for offline.** Learners can press "Save for offline" on a course page to read its
+  lessons without internet for 30 days. They can tick lessons complete offline; the ticks are
+  sent when they reconnect. Quizzes, reflections and sending recordings need a connection.
+  Your reference recordings are saved with the course, which is why uploading one asks you to
+  confirm offline use is allowed.
+- **A course can't be saved offline** if it shows Gurbani, a translation or a transliteration
+  from a source whose licence doesn't allow storage on learners' devices. Learners then see
+  which source. Admins record this per source (`allowOffline`) after checking the licence.
+- **Corrections.** If you fix a published course, learners' saved copies update when they
+  press "Update saved copy", or expire within 30 days.
+- **Videos** from YouTube or Vimeo show a "Load video" button first, so nothing loads from
+  those sites (and no data is used) until a learner asks.
+
 ## Known limitations (this release)
 
 - Teachers can't yet see their learners' progress. That comes with cohorts.
+- The Punjabi interface text is a draft and still needs checking by a fluent speaker (see TRANSLATING.md).
+- Sign-in emails are in English only.
+- Offline: only lessons and their reference recordings are saved; the dashboard, practice,
+  quizzes and Sehaj Paath need a connection.
 
 - The Gurbani library browser arrives in the next release. Until then a Gurbani passage
   can only be added by line id, and the library is empty until a source licence is verified.

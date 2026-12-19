@@ -5,7 +5,7 @@ built for learners anywhere, on any device, including slow connections and low-e
 
 > "Gurbani Vidya" is a placeholder name. Change it in `src/i18n/messages/en.ts`.
 
-**Status:** MVP increments 1, 2, 4, 5, 6 and 7 of 8 are done: auth, roles, consent, data export/delete; course builder with two-person review, curriculum templates, public catalog; learner progress, private streaks, Sehaj Paath tracker and an offline-ready progress sync API; quizzes (multiple choice, matching), private reflections with teacher feedback, and spaced-repetition vocabulary practice; course certificates with a public verification page; Gurmukhi read-aloud practice with reference recordings, record-and-compare and teacher feedback. Increment 3 (Gurbani viewer) is waiting on BaniDB permission.
+**Status:** MVP increments 1, 2 and 4–8 are done: auth, roles, consent, data export/delete; course builder with two-person review, curriculum templates, public catalog; learner progress, private streaks, Sehaj Paath tracker and an offline-ready progress sync API; quizzes (multiple choice, matching), private reflections with teacher feedback, and spaced-repetition vocabulary practice; course certificates with a public verification page; Gurmukhi read-aloud practice with reference recordings, record-and-compare and teacher feedback; a Punjabi interface (draft, awaiting review by a fluent speaker) and an installable app that can save courses for offline study. Increment 3 (Gurbani viewer) is waiting on BaniDB permission.
 See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for the plan.
 
 ## Respect comes first
@@ -68,6 +68,8 @@ npm run build && npm run test:e2e
 ```
 
 The e2e tests start the app on port 3100 and walk through the real magic-link flow.
+The service worker only registers in production builds (`npm run build && npm start`), so
+try offline features there; set `NEXT_PUBLIC_ENABLE_SW=1` to try it with `npm run dev`.
 
 ## Docs
 
@@ -75,4 +77,5 @@ The e2e tests start the app on port 3100 and walk through the real magic-link fl
 - [Content sourcing & licence register](docs/CONTENT_SOURCING.md)
 - [Privacy & compliance notes](docs/COMPLIANCE.md)
 - [Guide for teachers, reviewers and admins](docs/TEACHER_ADMIN_GUIDE.md)
+- [Translating the interface](docs/TRANSLATING.md)
 - [Contributing](CONTRIBUTING.md)

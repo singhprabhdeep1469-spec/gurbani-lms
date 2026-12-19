@@ -1,23 +1,29 @@
 import Link from "next/link";
 import { Suspense } from "react";
-import { getMessages } from "@/i18n";
 import { can } from "@/lib/auth/rbac";
-import { getCurrentUser } from "@/server/session";
+import { getCurrentUser, offlineOwnerKey } from "@/server/session";
+import { PwaClient } from "./offline/pwa-client";
 import { SignOutButton } from "./sign-out-button";
-
-const t = getMessages("en");
+import { getT, uiLocale } from "@/i18n/server";
+import { LanguageSwitcher } from "./language-switcher";
 
 async function UserNav() {
+  const t = await getT();
   const user = await getCurrentUser();
   if (!user) {
     return (
-      <Link href="/sign-in" className="rounded-md bg-accent px-4 py-2 font-medium text-accent-fg">
-        {t.nav.signIn}
-      </Link>
+      <>
+        <PwaClient owner="" />
+        <Link href="/sign-in" className="rounded-md bg-accent px-4 py-2 font-medium text-accent-fg">
+          {t.nav.signIn}
+        </Link>
+      </>
     );
   }
+  const owner = offlineOwnerKey(user.id);
   return (
     <>
+      <PwaClient owner={owner} />
       <Link href="/dashboard" className="underline-offset-4 hover:underline">{t.nav.dashboard}</Link>
       <Link href="/practice" className="underline-offset-4 hover:underline">{t.nav.practice}</Link>
       <Link href="/sehaj-paath" className="underline-offset-4 hover:underline">{t.nav.sehaj}</Link>
@@ -31,19 +37,23 @@ async function UserNav() {
         <Link href="/admin/users" className="underline-offset-4 hover:underline">{t.nav.admin}</Link>
       )}
       <Link href="/account" className="underline-offset-4 hover:underline">{t.nav.account}</Link>
-      <SignOutButton label={t.nav.signOut} />
+      <SignOutButton label={t.nav.signOut} owner={owner} unsyncedWarning={t.offline.unsyncedSignOut} />
     </>
   );
 }
 
-export function SiteHeader() {
+export async function SiteHeader() {
+  const t = await getT();
   return (
     <header className="border-b border-border bg-surface print:hidden">
       <nav aria-label="Main" className="mx-auto flex max-w-5xl flex-wrap items-center gap-4 px-4 py-3">
-        <Link href="/" className="mr-auto text-lg font-semibold">{t.app.name}</Link>
+        <Link href="/" className="me-auto text-lg font-semibold">{t.app.name}</Link>
         <Link href="/courses" className="underline-offset-4 hover:underline">{t.nav.courses}</Link>
         <Suspense fallback={<span className="text-muted" aria-hidden>…</span>}>
           <UserNav />
+        </Suspense>
+        <Suspense fallback={null}>
+          <LanguageSwitcher current={await uiLocale()} label={t.nav.language} />
         </Suspense>
       </nav>
     </header>
