@@ -276,3 +276,17 @@ export function removeCourses(ids: string[]) {
 export function userLocale(email: string) {
   return withDb(async (c) => (await c.query(`SELECT locale FROM "user" WHERE email = $1`, [email])).rows[0]?.locale as string | undefined);
 }
+
+/** Enrols an existing user and issues them a certificate directly (for take-down tests). */
+export function enrolWithCertificate(email: string, courseId: string, code: string) {
+  return withDb(async (c) => {
+    const { rows } = await c.query(`SELECT id FROM "user" WHERE email = $1`, [email]);
+    const userId = rows[0].id as string;
+    await c.query(`INSERT INTO "Enrollment" (id, "userId", "courseId") VALUES ($1, $2, $3)`, [`${userId}-enr`, userId, courseId]);
+    await c.query(`INSERT INTO "Certificate" (id, "userId", "courseId", "verificationCode", "nameOnCertificate") VALUES ($1, $2, $3, $4, 'Test Learner')`, [`${userId}-cert`, userId, courseId, code]);
+  });
+}
+
+export function auditActions(entityId: string) {
+  return withDb(async (c) => (await c.query(`SELECT action, meta FROM "AuditLog" WHERE "entityId" = $1 ORDER BY "createdAt"`, [entityId])).rows);
+}

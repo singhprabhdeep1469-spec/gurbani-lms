@@ -45,7 +45,13 @@ export async function certificateStatus(userId: string, courseId: string) {
       },
     },
   });
-  if (!course || course.status !== "PUBLISHED") return null;
+  if (!course) return null;
+  // A taken-down course: an issued certificate stays viewable and printable; no new ones.
+  if (course.status !== "PUBLISHED") {
+    if (course.status !== "ARCHIVED") return null;
+    const existing = await db.certificate.findUnique({ where: { userId_courseId: { userId, courseId } }, select: { id: true } });
+    if (!existing) return null;
+  }
 
   const lessons = course.modules.flatMap((m) => m.lessons);
   const quizBlocks = lessons.flatMap((l) => l.blocks.map((b) => ({ blockId: b.id, lessonId: l.id, data: b.data })));
@@ -155,4 +161,13 @@ export async function revokeCertificate(user: CurrentUser, certificateId: string
 export async function myCertificates(userId: string) {
   const certs = await db.certificate.findMany({ where: { userId, revokedAt: null }, select: { courseId: true, verificationCode: true } });
   return new Map(certs.map((c) => [c.courseId, c.verificationCode]));
+}
+
+/** For the dashboard: issued certificates whose course has been taken down. */
+export async function certificatesForUnavailableCourses(userId: string) {
+  return db.certificate.findMany({
+    where: { userId, revokedAt: null, course: { status: { not: "PUBLISHED" } } },
+    orderBy: { issuedAt: "desc" },
+    select: { courseId: true, course: { select: { title: true } } },
+  });
 }

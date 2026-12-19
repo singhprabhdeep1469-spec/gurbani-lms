@@ -31,9 +31,12 @@ export default async function MyCertificatePage({ params, searchParams }: PagePr
   return (
     <div className="max-w-2xl space-y-6">
       <div>
-        <p className="text-muted"><Link href={`/courses/${course.slug}`} className="underline">{title}</Link></p>
+        <p className="text-muted">
+          {course.status === "PUBLISHED" ? <Link href={`/courses/${course.slug}`} className="underline">{title}</Link> : title}
+        </p>
         <h1 className="text-3xl font-semibold">{t.certificate.title}</h1>
       </div>
+      {course.status !== "PUBLISHED" && <p data-testid="course-unavailable">{t.certificate.unavailableNote}</p>}
       {errorText && <p role="alert" data-testid="certificate-error" className="rounded-md border border-red-700 p-3 text-red-800 dark:border-red-400 dark:text-red-300">{errorText}</p>}
 
       {certificate?.revokedAt ? (

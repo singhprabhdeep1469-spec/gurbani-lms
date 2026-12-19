@@ -149,6 +149,26 @@ recordings that no lesson uses after a day.
 - **Videos** from YouTube or Vimeo show a "Load video" button first, so nothing loads from
   those sites (and no data is used) until a learner asks.
 
+## Taking a course down (platform admins)
+
+**Admin → Courses** (`/admin/courses`) lists every course with its owner, learners and
+certificates. Platform admins can:
+
+- **Take down** a published course, with a reason. It disappears from learners at once:
+  the catalog, lesson pages and the dashboard. Nothing is deleted: enrolments, progress and
+  certificates are kept, certificates still verify, and learners can still open and print
+  certificates they already have (their dashboard lists them). No new certificates are issued.
+  Saved offline copies are removed the next time a learner's device is online (checked
+  hourly). Until then a device that stays offline can still show its saved copy.
+- **Put back** a taken-down course. It is published again as it was; archived courses can't be
+  edited, so no new review is needed. To change it, put it back and use "Revise".
+- The reason is private. It appears on this page and in the audit log (`course.takeDown`,
+  `course.restore`), never to learners or the course owner. Tell the owner yourself if needed:
+  the app doesn't notify them yet.
+
+Use it for urgent problems (a Gurbani reference or attribution that is wrong, a licence that
+was withdrawn, a complaint). For ordinary changes the owner should use "Revise".
+
 ## When a teacher deletes their account (admins)
 
 - Courses that were never published are deleted with the account.
@@ -156,7 +176,7 @@ recordings that no lesson uses after a day.
   They no longer have an owner: reviewers see "a former teacher (account deleted)", and only
   platform admins can revise them. The audit log records `course.ownerDeleted` for each.
 - The teacher's own account page lists which courses will be deleted and which kept before
-  they confirm. If they want a published course taken down, archive it for them first.
+  they confirm. If they want a published course taken down, take it down for them first (Admin → Courses).
 - The two-person rule still applies: an admin who revises such a course and submits it can't
   approve it themselves; another reviewer must.
 

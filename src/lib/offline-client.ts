@@ -65,6 +65,30 @@ export async function savedCourse(slug: string): Promise<OfflineMeta | null> {
 
 export const removeCourse = (slug: string) => caches.delete(courseCacheName(slug));
 
+const PRUNE_KEY = "gl-offline-pruned-at";
+const PRUNE_EVERY_MS = 60 * 60 * 1000;
+
+/**
+ * Remove saved copies the server no longer allows: the course was taken down or unpublished
+ * (404), or a source's licence no longer permits offline storage. Runs at most hourly, online only.
+ */
+export async function pruneSavedCourses(force = false) {
+  if (!("caches" in window) || !navigator.onLine) return;
+  const last = Number(localStorage.getItem(PRUNE_KEY) ?? 0);
+  if (!force && Date.now() - last < PRUNE_EVERY_MS) return;
+  localStorage.setItem(PRUNE_KEY, String(Date.now()));
+  for (const name of await caches.keys()) {
+    if (!name.startsWith(COURSE_CACHE_PREFIX)) continue;
+    const slug = name.slice(COURSE_CACHE_PREFIX.length);
+    try {
+      const res = await fetch(`/api/offline/courses/${encodeURIComponent(slug)}`, { cache: "no-store" });
+      if (res.status === 404 || (res.ok && !((await res.json()) as { ok: boolean }).ok)) await caches.delete(name);
+    } catch {
+      /* offline or server trouble: try again later */
+    }
+  }
+}
+
 /** Remove every saved course and build asset (sign-out, account change). */
 export async function clearSavedCourses() {
   if (!("caches" in window)) return;

@@ -34,6 +34,8 @@
 | Device data is cleared when the account changes | sign-out deletes saved pages and the progress queue (after trying to send it, with a warning if it can't); a different or signed-out account on the next visit also clears them. Device data is tagged with a one-way key derived from the account, never the account id |
 | Offline progress goes only to the account that made it | each queued update carries that key and is sent only while the same person is signed in |
 | Third-party video only on request | YouTube/Vimeo players load only after "Load video", with a notice that the site may set cookies; YouTube uses the privacy-enhanced domain |
+| Take-down reasons are private | stored only in `AuditLog`; shown to platform admins on `/admin/courses`; learners and owners see only that the course is unavailable |
+| Taken-down courses leave devices | saved offline copies are deleted when the device next checks in (at most hourly, online); the same check removes copies whose source licence no longer allows offline storage |
 | No ads, no tracking scripts | none included; keep it that way |
 
 ## Age: why MVP self sign-up is 18+ (changed from the "adults and teens" default)

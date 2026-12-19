@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
-import { ROLES } from "@/lib/auth/rbac";
+import { AdminNav } from "@/components/admin-nav";
+import { can, ROLES } from "@/lib/auth/rbac";
 import { db } from "@/server/db";
 import { requirePermission } from "@/server/session";
 import { grantRole, revokeRole } from "./actions";
@@ -17,7 +18,7 @@ const MESSAGES: Record<string, string> = {
 };
 
 export default async function AdminUsersPage({ searchParams }: PageProps<"/[lang]/admin/users">) {
-  await requirePermission("user.list");
+  const actor = await requirePermission("user.list");
   const t = await getT();
   const { q, msg } = await searchParams;
   const query = typeof q === "string" ? q.trim() : "";
@@ -31,6 +32,13 @@ export default async function AdminUsersPage({ searchParams }: PageProps<"/[lang
 
   return (
     <section className="space-y-6">
+      <AdminNav
+        current="/admin/users"
+        links={[
+          { href: "/admin/users", label: t.adminCourses.usersNav },
+          ...(can(actor.grants, "course.editAny") ? [{ href: "/admin/courses", label: t.adminCourses.title }] : []),
+        ]}
+      />
       <h1 className="text-2xl font-semibold">{t.admin.usersTitle}</h1>
       {typeof msg === "string" && MESSAGES[msg] && (
         <p role="status" className="rounded-md border border-border bg-surface p-3">{MESSAGES[msg]}</p>

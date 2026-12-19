@@ -33,8 +33,8 @@ async function UserNav() {
       {can(user.grants, "course.review") && (
         <Link href="/review" className="underline-offset-4 hover:underline">{t.nav.review}</Link>
       )}
-      {can(user.grants, "user.list") && (
-        <Link href="/admin/users" className="underline-offset-4 hover:underline">{t.nav.admin}</Link>
+      {(can(user.grants, "user.list") || can(user.grants, "course.editAny")) && (
+        <Link href={can(user.grants, "user.list") ? "/admin/users" : "/admin/courses"} className="underline-offset-4 hover:underline">{t.nav.admin}</Link>
       )}
       <Link href="/account" className="underline-offset-4 hover:underline">{t.nav.account}</Link>
       <SignOutButton label={t.nav.signOut} owner={owner} unsyncedWarning={t.offline.unsyncedSignOut} />

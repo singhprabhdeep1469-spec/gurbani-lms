@@ -6,6 +6,7 @@ import { format } from "@/i18n";
 import { pickText } from "@/lib/localized";
 import { currentStreak, daysStudiedInWindow, localDay, nextLesson } from "@/lib/progress";
 import { TOTAL_ANGS } from "@/lib/sehaj-paath";
+import { certificatesForUnavailableCourses } from "@/server/certificates";
 import { activePaath, activityDays, enrolledCourses } from "@/server/progress";
 import { practiceQueue } from "@/server/vocab";
 import { requireUser } from "@/server/session";
@@ -17,8 +18,9 @@ export default async function DashboardPage() {
   const user = await requireUser();
   const t = await getT();
   const locale = await uiLocale();
-  const [courses, days, paath, practice] = await Promise.all([
+  const [courses, days, paath, practice, unavailable] = await Promise.all([
     enrolledCourses(user.id), activityDays(user.id), activePaath(user.id), practiceQueue(user.id),
+    certificatesForUnavailableCourses(user.id),
   ]);
   const toPractise = practice.dueIds.length + practice.newIds.length;
   const today = localDay(new Date(), user.timezone);
@@ -71,6 +73,19 @@ export default async function DashboardPage() {
           </ul>
         )}
       </section>
+
+      {unavailable.length > 0 && (
+        <section className="space-y-2" data-testid="unavailable-certificates">
+          <h2 className="text-lg font-medium">{t.certificate.unavailableTitle}</h2>
+          <ul className="list-disc ps-6">
+            {unavailable.map((c) => (
+              <li key={c.courseId}>
+                <Link href={`/certificates/${c.courseId}`} className="underline">{pickText(c.course.title, locale).text}</Link>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
 
       <section className="max-w-xl space-y-2 rounded-md border border-border bg-surface p-4" data-testid="practice-card">
         <h2 className="text-xl font-medium">{t.practice.dashboard}</h2>

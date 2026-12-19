@@ -1,7 +1,7 @@
 "use client";
 import { useRouter } from "next/navigation";
 import { useEffect } from "react";
-import { clearSavedCourses, flushOutbox, offlineSupported, OUTBOX_SYNCED, outboxKeepOnly } from "@/lib/offline-client";
+import { clearSavedCourses, flushOutbox, offlineSupported, OUTBOX_SYNCED, outboxKeepOnly, pruneSavedCourses } from "@/lib/offline-client";
 
 const OWNER_KEY = "gl-offline-owner";
 
@@ -30,6 +30,7 @@ export function PwaClient({ owner }: { owner: string }) {
       if (owner) await outboxKeepOnly(owner);
       localStorage.setItem(OWNER_KEY, owner);
       if (owner) await flushOutbox(owner);
+      await pruneSavedCourses();
     })();
 
     if (!owner) return;
