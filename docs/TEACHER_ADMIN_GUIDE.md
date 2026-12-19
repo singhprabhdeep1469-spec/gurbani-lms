@@ -61,7 +61,7 @@ Add a **Recitation practice** block to let learners read aloud and compare with 
 
 - **Text to read:** type Gurmukhi letters, words or Punjabi sentences. **Never type Gurbani**:
   for Gurbani, add verified line ids so the text comes from the source. You can use both.
-- **Reference recording (optional):** upload a file (MP3, M4A, Ogg, WebM or WAV, under 5 MB)
+- **Reference recording (optional):** upload a file (MP3, M4A, Ogg, WebM or WAV, under 4 MB)
   or record it in the browser. Name the person speaking and confirm you have the right to use
   the recording. Learners see "Recorded by <name>". A clear, unhurried santhiya-style reading works best.
 - **Learners** listen (they can slow it to 0.75×), record themselves, and press *Play reference,

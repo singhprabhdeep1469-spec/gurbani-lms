@@ -411,7 +411,7 @@ const en = {
       "no-rights": "Please confirm you have the right to use this recording.",
       "bad-reciter": "Please name the person speaking.",
       forbidden: "You can't add recordings to this course.",
-      "too-large": "Reference recordings must be under 5 MB.",
+      "too-large": "Reference recordings must be under 4 MB.",
       "not-audio": "Please choose an audio file (MP3, M4A, Ogg, WebM or WAV).",
       empty: "Please choose a recording.",
       failed: "Upload failed. Please try again.",

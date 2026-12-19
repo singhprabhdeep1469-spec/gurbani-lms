@@ -8,7 +8,7 @@ import path from "node:path";
  * - "local": files under STORAGE_DIR (default .storage/). Development, tests, or a single
  *   server with a persistent disk.
  * - "s3": any S3-compatible bucket; planned for Cloudflare R2 (no egress fees).
- * Files are small (≤ 5 MB), so objects are read whole and ranges are sliced in memory.
+ * Files are small (≤ 4 MB), so objects are read whole and ranges are sliced in memory.
  */
 export interface Storage {
   put(key: string, body: Uint8Array, contentType: string): Promise<void>;

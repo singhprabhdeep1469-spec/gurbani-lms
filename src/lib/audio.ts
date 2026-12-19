@@ -8,7 +8,8 @@
 export const MAX_RECORDING_BYTES = 2_000_000;
 export const MAX_RECORDING_SECONDS = 120;
 /** Teacher reference clips. */
-export const MAX_REFERENCE_BYTES = 5_000_000;
+// Under the 4.5 MB request limit of serverless hosts such as Vercel.
+export const MAX_REFERENCE_BYTES = 4_000_000;
 /** Learner recordings are deleted after this many days (data minimisation). */
 export const RECORDING_RETENTION_DAYS = 90;
 /** Takes a learner may send per day (stops a stuck client from filling storage). */

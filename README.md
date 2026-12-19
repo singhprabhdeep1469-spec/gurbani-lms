@@ -75,6 +75,7 @@ try offline features there; set `NEXT_PUBLIC_ENABLE_SW=1` to try it with `npm ru
 
 - [Architecture, stack, schema, MVP scope](docs/ARCHITECTURE.md)
 - [Content sourcing & licence register](docs/CONTENT_SOURCING.md)
+- [Deployment plan (pilot)](docs/DEPLOYMENT.md)
 - [Privacy & compliance notes](docs/COMPLIANCE.md)
 - [Guide for teachers, reviewers and admins](docs/TEACHER_ADMIN_GUIDE.md)
 - [Translating the interface](docs/TRANSLATING.md)

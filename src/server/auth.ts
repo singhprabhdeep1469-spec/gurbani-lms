@@ -36,6 +36,8 @@ export const auth = betterAuth({
   emailAndPassword: { enabled: false },
   socialProviders: socialProviders(),
   trustedOrigins: process.env.APPLE_CLIENT_ID ? ["https://appleid.apple.com"] : [],
+  // Kept in the database so the limits hold across serverless instances.
+  rateLimit: { storage: "database" },
   session: {
     expiresIn: 60 * 60 * 24 * 30, // 30 days
     updateAge: 60 * 60 * 24,

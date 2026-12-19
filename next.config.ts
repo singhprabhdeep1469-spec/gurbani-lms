@@ -3,6 +3,11 @@ import type { NextConfig } from "next";
 const nextConfig: NextConfig = {
   /* config options here */
   cacheComponents: true,
+  // Certificate PDFs read their fonts from disk; make sure hosts that trace files ship them.
+  outputFileTracingIncludes: {
+    "/api/certificates/*/pdf": ["./assets/fonts/**/*"],
+    "/*/verify/*": ["./assets/fonts/**/*"],
+  },
   partialPrefetching: true,
   async headers() {
     return [

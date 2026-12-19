@@ -27,7 +27,7 @@
 | Recordings expire | `AudioAsset.expiresAt` = 90 days; expired files are unplayable at once and deleted by the daily job (`npm run audio:purge` or `/api/cron/purge-audio`) |
 | Learner can delete a recording; account deletion deletes files | "Delete my recording"; `deleteUserRecordings` runs before the account row is deleted |
 | Only the latest unanswered take is kept | sending a new take deletes earlier takes the teacher hasn't answered |
-| Uploads are checked by content, not by the browser's claim | file signature check; size limits 2 MB (learner) and 5 MB (reference) |
+| Uploads are checked by content, not by the browser's claim | file signature check; size limits 2 MB (learner) and 4 MB (reference) |
 | Revocation reasons are private | stored on the certificate and in `AuditLog`; the public page only says "revoked" and the date |
 | Language choice is a preference cookie | `lang` cookie (1 year, first-party, holds only `en` or `pa`); also stored as the account's locale. Set only when the person picks a language or opens a `/pa/` link |
 | Offline copies are opt-in and expire | nothing is stored on the device until the learner presses "Save for offline"; copies expire after 30 days; "Remove from this device" deletes them |

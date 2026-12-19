@@ -10,6 +10,7 @@ export default defineConfig({
     seed: "tsx prisma/seed/index.ts",
   },
   datasource: {
-    url: process.env["DATABASE_URL"],
+    // Migrations need a direct connection; hosted Postgres (e.g. Neon) gives the app a pooled one.
+    url: process.env["DIRECT_URL"] || process.env["DATABASE_URL"],
   },
 });
