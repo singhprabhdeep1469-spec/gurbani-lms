@@ -1,36 +1,75 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Gurbani Vidya: an open LMS for learning Sri Guru Granth Sahib Ji
 
-## Getting Started
+A free, open-source learning platform for reading and understanding Gurbani. It is
+built for learners anywhere, on any device, including slow connections and low-end phones.
 
-First, run the development server:
+> "Gurbani Vidya" is a placeholder name. Change it in `src/i18n/messages/en.ts`.
+
+**Status:** MVP increments 1, 2, 4, 5 and 7 of 8 are done: auth, roles, consent, data export/delete; course builder with two-person review, curriculum templates, public catalog; learner progress, private streaks, Sehaj Paath tracker and an offline-ready progress sync API; quizzes (multiple choice, matching), private reflections with teacher feedback, and spaced-repetition vocabulary practice; course certificates with a public verification page. Increment 3 (Gurbani viewer) is waiting on BaniDB permission.
+See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for the plan.
+
+## Respect comes first
+
+- Gurbani is shown **exactly as sourced**, with its Ang and line reference. It is never
+  typed by hand, paraphrased as scripture, or generated.
+- Every source's licence is recorded and checked by a person before learners see it:
+  [docs/CONTENT_SOURCING.md](docs/CONTENT_SOURCING.md).
+- Commentary is published only after a reviewer who did not write it approves it.
+- No ads, anywhere.
+
+## Run it locally
+
+You need Node 22+ and PostgreSQL 16 (local, Docker or a free Neon database).
+
+```bash
+npm install
+```
+
+```bash
+cp .env.example .env
+```
+
+Fill in `DATABASE_URL` and `BETTER_AUTH_SECRET` (for example from `openssl rand -base64 32`), then:
+
+```bash
+npm run db:migrate
+```
+
+```bash
+npx prisma db seed
+```
+
+This adds the 7 curriculum templates (outlines only, no Gurbani).
 
 ```bash
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open http://localhost:3000 and sign in with any email. With no email provider set, the
+sign-in link is printed in the terminal and saved to `.dev-mail/<email>.txt`.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+Make yourself the first platform admin (after signing in once):
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+```bash
+npm run role:grant -- you@example.org SUPER_ADMIN
+```
 
-## Learn More
+## Tests
 
-To learn more about Next.js, take a look at the following resources:
+```bash
+npm test
+```
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+```bash
+npm run build && npm run test:e2e
+```
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+The e2e tests start the app on port 3100 and walk through the real magic-link flow.
 
-## Deploy on Vercel
+## Docs
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+- [Architecture, stack, schema, MVP scope](docs/ARCHITECTURE.md)
+- [Content sourcing & licence register](docs/CONTENT_SOURCING.md)
+- [Privacy & compliance notes](docs/COMPLIANCE.md)
+- [Guide for teachers, reviewers and admins](docs/TEACHER_ADMIN_GUIDE.md)
+- [Contributing](CONTRIBUTING.md)

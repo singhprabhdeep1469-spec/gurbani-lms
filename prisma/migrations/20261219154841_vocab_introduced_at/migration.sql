@@ -1,0 +1,2 @@
+-- AlterTable
+ALTER TABLE "VocabReviewState" ADD COLUMN     "introducedAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP;

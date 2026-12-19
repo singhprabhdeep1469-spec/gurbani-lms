@@ -1,0 +1,113 @@
+# Guide for teachers, reviewers and admins
+
+This guide is updated with each release. It covers what exists today: roles, building
+courses, and review.
+
+## Roles
+
+| Role | Can do |
+|---|---|
+| Student | Learn. Everyone has this role. |
+| Teacher / Giani | Create courses, edit their own drafts, (later) give feedback on recordings |
+| Content reviewer | Approve or send back courses written by **other people** |
+| Sangat admin | Manage their own sangat (cohorts and members come in a later release) |
+| Platform admin | Everything, including giving roles and verifying source licences |
+
+Platform admins give roles at **Admin → Users and roles**. The very first admin is created
+from the command line: `npm run role:grant -- email@example.org SUPER_ADMIN`.
+
+## Building a course (teachers)
+
+1. Go to **Teach**. Create a course, or **copy a curriculum template**.
+2. Add **modules**, then **lessons** inside each module. Use ↑ ↓ to reorder.
+3. Open a lesson and **add content**:
+   - **Text:** your teaching. Choose the label **Teaching** for general material or
+     **Commentary** for your interpretation of Gurbani. Learners see the label.
+   - **Gurbani passage:** choose lines from the Gurbani library by their ids. You never
+     type Gurbani yourself. Only lines from verified sources are accepted, and learners
+     see the Ang and the source.
+   - **Audio / Video:** an https link plus a **transcript** (required, for deaf and
+     hard-of-hearing learners and for slow connections). Add a captions file for video if you can.
+   - English is required for every field, so reviewers share a common language. Punjabi is optional.
+4. Use **Preview** to see exactly what learners will see.
+5. **Submit for review.** You can't edit while the course is in review, but you can
+   withdraw it.
+6. If the reviewer requests changes, their notes appear at the top of the course page. Make the changes and submit again.
+7. To change a published course, use **Revise**. This hides the course from learners until it is approved again.
+
+### Quizzes, reflections and vocabulary
+
+- **Quiz:** add a Quiz block, then add questions under it:
+  - *Multiple choice:* one option per line, then the number of the correct option. An
+    explanation is optional and is shown after the learner answers.
+  - *Matching:* one pair per line, written `term = meaning`. Gurmukhi letters and Punjabi
+    words can be typed. A **word from Gurbani** must be written `@lineId#wordNumber`
+    (counting from 0), so it comes from the verified source and shows its Ang.
+  - Learners can try as many times as they like. Their best score is kept privately,
+    and answers are never sent to their browser before they submit.
+  - To change a question, delete it and add it again.
+- **Assignment (reflection):** learners write a short private reflection. Read them and
+  reply under **Teach → Reflections**. Only you (the course owner) and platform admins
+  can see them.
+- **Vocabulary:** on the course page, open **Vocabulary**. Learners who take the course
+  practise these words with spaced repetition (at most 10 new words a day). Vocabulary is
+  reviewed as part of the course.
+
+Template lessons contain notes marked `[TEMPLATE]`. Replace all of them before you submit.
+
+## Reviewing (reviewers)
+
+Open **Review** to see courses waiting for review. You never see your own courses there.
+Read the full preview and check:
+
+- Every Gurbani passage is the intended one (check the Ang and line).
+- Commentary is accurate and labelled as commentary, never presented as Gurbani or as a translation.
+- Nothing is disrespectful in tone, imagery or placement.
+- Transcripts match the audio and video.
+- Quiz answers and vocabulary meanings are correct, and any Gurbani word in them comes from a sourced line.
+
+**Approve and publish** makes the course public immediately. **Request changes** needs a
+note for the author. If you're unsure about a religious point, request changes and ask a
+Giani. Don't approve while you're in doubt. Every decision is saved in the audit log.
+
+## Learner progress (what learners see)
+
+- Anyone can read published lessons without an account. Signing in saves progress.
+- Taking a quiz or writing a reflection also adds the course to "My learning".
+- **Practise** shows vocabulary that's due. Learners reveal the meaning and say how well
+  they remembered; the next review is scheduled accordingly.
+- **Mark lesson as complete** at the end of each lesson. The course page shows ticks, a
+  progress bar and a **Continue** link. Completing every lesson completes the course.
+- **My learning** shows a private, gentle learning rhythm: days in a row, and days
+  studied in the last 30. A streak isn't lost until the end of the next day. Nobody else
+  sees it, and there are no rankings.
+- **Sehaj Paath** tracks Angs read (1–1430), with an optional target date and the pace
+  needed. Guidance on the maryada for starting and completing a paath is left to each Gurdwara.
+
+## Certificates
+
+- A learner can get a certificate once they have completed **every lesson** and scored at
+  least **70%** on **every quiz** (their best attempt counts; quizzes without questions are
+  ignored). The certificate page lists anything still missing.
+- The learner chooses the name to print (any script) and confirms they understand that
+  the name, course and date are visible to anyone with the link. The name can't be changed afterwards.
+- Each certificate has a code like `7KQ2-M9XA-T3VD` and a QR code. Anyone can check it at
+  `/verify` without an account. The page never shows the learner's email.
+- **Print or save as PDF** works for every script. A direct PDF download is offered only
+  when the name and course title are in Latin script, because the PDF library can't yet
+  place Gurmukhi vowel signs correctly. We never produce a malformed Gurmukhi name.
+- Certificates carry **no Gurbani, Ik Onkar or Khanda**, because they get printed, filed and
+  thrown away. They say they record course completion and are not a religious qualification.
+- The course owner (or a super admin) can **revoke** a certificate under
+  *Teach → course → Certificates*. Give a reason; it's kept private and logged. The public
+  page then says "revoked". A revoked certificate can't be reissued from the app yet, so
+  to correct a misspelt name, ask a super admin (see limitations).
+
+## Known limitations (this release)
+
+- Teachers can't yet see their learners' progress. That comes with cohorts.
+
+- The Gurbani library browser arrives in the next release. Until then a Gurbani passage
+  can only be added by line id, and the library is empty until a source licence is verified.
+- Changing a published course hides it while it is revised. Draft versions alongside the live course are planned.
+- Certificates: a revoked certificate can't be reissued in the app. To fix a misspelt name a super admin must delete the certificate row in the database, after which the learner can make it again. A reissue button is planned.
