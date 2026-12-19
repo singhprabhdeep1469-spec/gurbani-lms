@@ -19,7 +19,9 @@ use a small part of them. Expected total: **$1–2/month on free plans, or about
 
 ## Decisions you need to make first
 
-1. **Where the data lives.** The config uses Frankfurt, Germany (`fra1` on Vercel; pick
+1. **Where the data lives.** *Waiting for the legal reviewer (`COMPLIANCE.md` question 13).
+   Don't create the Neon database or R2 bucket until it is answered: their region can't be
+   changed later without moving the data.* The config uses Frankfurt as a placeholder, Germany (`fra1` on Vercel; pick
    *AWS Europe Central 1 (Frankfurt)* on Neon and the EU location on R2). That keeps UK and EU
    learners' data in the EU. Learners in India, Canada and the US are then served from Europe,
    which is legal in general terms but should be listed in the privacy policy.
