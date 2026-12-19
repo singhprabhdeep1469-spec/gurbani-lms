@@ -6,6 +6,7 @@
 import "dotenv/config";
 import { PrismaPg } from "@prisma/adapter-pg";
 import { PrismaClient } from "../../src/generated/prisma/client";
+import { FORMER_TEACHER_USER } from "../../src/lib/account-erasure";
 import { TEMPLATE_MARKER } from "../../src/lib/course-rules";
 import { TEMPLATES } from "./templates";
 
@@ -16,6 +17,8 @@ const SYSTEM_USER = { id: "system-curriculum", email: "curriculum@system.invalid
 
 async function main() {
   await db.user.upsert({ where: { id: SYSTEM_USER.id }, update: {}, create: SYSTEM_USER });
+  // Owns published courses whose teacher deleted their account (also created on demand).
+  await db.user.upsert({ where: { id: FORMER_TEACHER_USER.id }, update: {}, create: { ...FORMER_TEACHER_USER } });
 
   for (const tpl of TEMPLATES) {
     if (await db.course.findUnique({ where: { slug: tpl.slug } })) {

@@ -99,6 +99,8 @@ const en = {
     exportHelp: "A copy of everything we hold about you.",
     delete: "Delete my account",
     deleteHelp: "This permanently deletes your account, progress and recordings. Issued certificates stop verifying.",
+    deleteHelpTeacher:
+      "Your courses: published courses stay available to learners, so they keep their progress and certificates. They move to a “Former teacher” account and your name is removed from them, including from the reference recordings you uploaded, which keep playing. Your drafts and courses in review are deleted. Your name inside lesson text is not changed, so edit it first if you want it gone.",
     deleteConfirm: "Type DELETE to confirm",
   },
   admin: {

@@ -1,10 +1,12 @@
 import { getMessages } from "@/i18n";
+import { db } from "@/server/db";
 import { requireUser } from "@/server/session";
 import { DeleteForm } from "./delete-form";
 
 export default async function AccountPage() {
   const user = await requireUser({ allowOnboarding: true });
   const t = getMessages(user.locale);
+  const ownsCourses = (await db.course.count({ where: { ownerId: user.id } })) > 0;
   return (
     <section className="max-w-xl space-y-8">
       <h1 className="text-2xl font-semibold">{t.account.title}</h1>
@@ -27,6 +29,7 @@ export default async function AccountPage() {
       <div className="space-y-2">
         <h2 className="text-lg font-medium">{t.account.delete}</h2>
         <p className="text-sm text-muted">{t.account.deleteHelp}</p>
+        {ownsCourses && <p className="text-sm text-muted" data-testid="delete-help-teacher">{t.account.deleteHelpTeacher}</p>}
         <DeleteForm t={t.account} />
       </div>
     </section>

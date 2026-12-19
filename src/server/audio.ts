@@ -148,12 +148,6 @@ export async function deleteMyRecitation(userId: string, submissionId: string) {
   await db.submission.delete({ where: { id: sub.id } });
 }
 
-/** For account deletion: every recording the user made, file and row. */
-export async function deleteUserRecordings(userId: string) {
-  const assets = await db.audioAsset.findMany({ where: { uploadedById: userId, kind: "SUBMISSION" }, select: { id: true } });
-  return deleteAudioAssets(assets.map((a) => a.id));
-}
-
 // ───────────── Serving ─────────────
 
 /** Courses whose recitation blocks use this reference recording. */
@@ -201,9 +195,12 @@ export async function audioForRequest(user: CurrentUser | null, id: string) {
 
 // ───────────── Retention ─────────────
 
-/** Deletes expired learner recordings and reference uploads that no block uses (after a day's grace). */
+/**
+ * Deletes expired recordings (learner recordings; uploads of an erased account) and reference
+ * uploads that no block uses (after a day's grace).
+ */
 export async function purgeAudio(now = new Date()) {
-  const expired = await db.audioAsset.findMany({ where: { kind: "SUBMISSION", expiresAt: { lte: now } }, select: { id: true } });
+  const expired = await db.audioAsset.findMany({ where: { expiresAt: { lte: now } }, select: { id: true } });
   const candidates = await db.audioAsset.findMany({
     where: { kind: "LESSON", createdAt: { lt: new Date(now.getTime() - 86_400_000) } },
     select: { id: true },
