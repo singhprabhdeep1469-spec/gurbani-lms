@@ -129,6 +129,23 @@ deleted. Once a day, either run `npm run audio:purge` on the server, or call
 host's scheduler (Vercel Cron sends GET, which also works). It also removes uploaded reference
 recordings that no lesson uses after a day.
 
+## Seeing your learners' progress (teachers)
+
+Open your course and choose **Learners** (shown once the course has been published).
+You'll see, for this course only:
+
+- how many learners have joined and how many have completed every lesson;
+- for each lesson, how many have completed it, and for each quiz, how many tried it and
+  their average best score: useful for spotting a lesson that needs more explanation;
+- each learner's lessons done, when they last completed a lesson, their best score in each
+  quiz, and whether they have a certificate.
+
+Learners are told, where they join a course and where they complete a lesson, that you can
+see this. You can't see their streaks, Sehaj Paath, vocabulary practice or other courses.
+Learners are listed by name, never ranked. Where a learner hasn't given a name, a shortened
+email (like `s•••@example.com`) is shown so you can tell people apart; the full address isn't.
+Platform admins can see this page for any course.
+
 ## Languages and offline use
 
 - **Language.** Everyone can switch between English and ਪੰਜਾਬੀ with the buttons in the header.
@@ -182,7 +199,6 @@ was withdrawn, a complaint). For ordinary changes the owner should use "Revise".
 
 ## Known limitations (this release)
 
-- Teachers can't yet see their learners' progress. That comes with cohorts.
 - The Punjabi interface text is a draft and still needs checking by a fluent speaker (see TRANSLATING.md).
 - Offline: only lessons and their reference recordings are saved; the dashboard, practice,
   quizzes and Sehaj Paath need a connection.

@@ -290,3 +290,27 @@ export function enrolWithCertificate(email: string, courseId: string, code: stri
 export function auditActions(entityId: string) {
   return withDb(async (c) => (await c.query(`SELECT action, meta FROM "AuditLog" WHERE "entityId" = $1 ORDER BY "createdAt"`, [entityId])).rows);
 }
+
+/** Adds a one-question quiz to a lesson, and returns its block id. */
+export function addQuizBlock(lessonId: string, title: string) {
+  const blockId = `${lessonId}-quiz`;
+  return withDb(async (c) => {
+    await c.query(`INSERT INTO "LessonBlock" (id, "lessonId", position, type, "contentKind", data) VALUES ($1, $2, 5, 'QUIZ', 'TEACHING', $3)`,
+      [blockId, lessonId, JSON.stringify({ title: { en: title } })]);
+    await c.query(`INSERT INTO "QuizQuestion" (id, "blockId", position, type, prompt, options, answer) VALUES ($1, $2, 1, 'MCQ', $3, $4, $5)`,
+      [`${blockId}-q1`, blockId, JSON.stringify({ en: "Q?" }), JSON.stringify([{ id: "a", text: { en: "A" } }, { id: "b", text: { en: "B" } }]), JSON.stringify("a")]);
+    return blockId;
+  });
+}
+
+/** Sets a user's display name, enrols them and records quiz attempts, all directly. */
+export function setUpLearner(email: string, name: string, courseId: string, attempts: [string, number][] = [], enrol = true) {
+  return withDb(async (c) => {
+    const { rows } = await c.query(`UPDATE "user" SET name = $2 WHERE email = $1 RETURNING id`, [email, name]);
+    const userId = rows[0].id as string;
+    if (enrol) await c.query(`INSERT INTO "Enrollment" (id, "userId", "courseId") VALUES ($1, $2, $3) ON CONFLICT DO NOTHING`, [`${userId}-enr-${courseId}`, userId, courseId]);
+    for (const [i, [blockId, score]] of attempts.entries()) {
+      await c.query(`INSERT INTO "QuizAttempt" (id, "userId", "blockId", answers, score) VALUES ($1, $2, $3, '{}', $4)`, [`${userId}-qa-${i}`, userId, blockId, score]);
+    }
+  });
+}

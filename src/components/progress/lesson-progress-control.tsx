@@ -34,10 +34,13 @@ export async function LessonProgressControl({ lessonId, returnTo }: { lessonId: 
     );
   }
   return (
-    <OfflineProgressForm action={markLessonComplete} type="lesson.complete" lessonId={lessonId} owner={owner} queuedLabel={t.offline.queued} queuedView={doneView}>
-      <input type="hidden" name="lessonId" value={lessonId} />
-      <TimeZoneInput />
-      <button className={btnPrimary}>{t.progress.markComplete}</button>
-    </OfflineProgressForm>
+    <div className="space-y-2">
+      <OfflineProgressForm action={markLessonComplete} type="lesson.complete" lessonId={lessonId} owner={owner} queuedLabel={t.offline.queued} queuedView={doneView}>
+        <input type="hidden" name="lessonId" value={lessonId} />
+        <TimeZoneInput />
+        <button className={btnPrimary}>{t.progress.markComplete}</button>
+      </OfflineProgressForm>
+      <p className="text-sm text-muted">{t.progress.teacherSees}</p>
+    </div>
   );
 }

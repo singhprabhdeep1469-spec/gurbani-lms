@@ -57,6 +57,9 @@ export default async function CourseEditorPage({ params, searchParams }: PagePro
           {course.isTemplate && " · template"} · <Link href={`/teach/courses/${course.id}/preview`} className="underline">{t.teach.preview}</Link>
           {" · "}<Link href={`/teach/courses/${course.id}/vocab`} className="underline">{format(t.vocab.count, { n: course.vocab.length })}</Link>
           {course.status === "PUBLISHED" && <>{" · "}<Link href={`/teach/courses/${course.id}/certificates`} className="underline">{t.certificate.manageLink}</Link></>}
+          {course.publishedAt && !course.isTemplate && (isOwner || can(user.grants, "course.editAny")) && (
+            <>{" · "}<Link href={`/teach/courses/${course.id}/learners`} className="underline">{t.teachProgress.link}</Link></>
+          )}
         </p>
       </div>
       <Flash msg={msg} detail={detail} t={t} />

@@ -84,6 +84,7 @@ export async function CourseProgress({ course }: { course: PublishedCourse }) {
             <input type="hidden" name="courseId" value={course.id} />
             <button className={btnPrimary}>{t.progress.enroll}</button>
             {lessons[0] && <Link href={`/courses/${course.slug}/${lessons[0].id}`} className="underline">{t.learn.start}</Link>}
+            <p className="w-full text-sm text-muted">{t.progress.teacherSees}</p>
           </form>
         )}
       </div>
