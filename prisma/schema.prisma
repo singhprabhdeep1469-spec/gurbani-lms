@@ -159,6 +159,7 @@ enum ConsentKind {
   PRIVACY
   PARENTAL   // phase 2: verifiable parental consent for minors
   MARKETING  // never required; off by default
+  VOICE_RECORDING // agreed to send voice recordings to their teacher (asked before the first one)
 }
 
 /// Append-only record of what a user agreed to and when (GDPR Art. 7, DPDP s.6).
@@ -368,6 +369,7 @@ enum BlockType {
   VIDEO       // must have captions/transcript before publish
   QUIZ
   ASSIGNMENT  // reflection or recitation submission
+  RECITATION  // read aloud: reference recording + learner records and compares
 }
 
 /// What the learner is looking at. Shown as a visible label on every block.
@@ -616,6 +618,11 @@ model AudioAsset {
   storageKey   String    @unique // S3/R2 object key
   mimeType     String    // audio/ogg; codecs=opus | audio/mp4
   durationMs   Int?
+  sizeBytes    Int       @default(0)
+  /// For teacher-uploaded reference audio: who is speaking, and the uploader's statement
+  /// that it is their own voice or that the reciter gave written permission.
+  reciter      String?
+  rightsConfirmedAt DateTime?
   uploadedById String?
   uploadedBy   User?     @relation(fields: [uploadedById], references: [id], onDelete: SetNull)
   createdAt    DateTime  @default(now())
@@ -624,6 +631,9 @@ model AudioAsset {
 
   lineAudio   LineAudio[]
   submissions Submission[]
+
+  @@index([kind, expiresAt])
+  @@index([uploadedById])
 }
 
 /// Reference pronunciation for a line. Requires a reviewed source (reciter consent/licence).

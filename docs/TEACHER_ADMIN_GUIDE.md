@@ -55,6 +55,24 @@ from the command line: `npm run role:grant -- email@example.org SUPER_ADMIN`.
 
 Template lessons contain notes marked `[TEMPLATE]`. Replace all of them before you submit.
 
+### Recitation practice (audio)
+
+Add a **Recitation practice** block to let learners read aloud and compare with a reference.
+
+- **Text to read:** type Gurmukhi letters, words or Punjabi sentences. **Never type Gurbani**:
+  for Gurbani, add verified line ids so the text comes from the source. You can use both.
+- **Reference recording (optional):** upload a file (MP3, M4A, Ogg, WebM or WAV, under 5 MB)
+  or record it in the browser. Name the person speaking and confirm you have the right to use
+  the recording. Learners see "Recorded by <name>". A clear, unhurried santhiya-style reading works best.
+- **Learners** listen (they can slow it to 0.75×), record themselves, and press *Play reference,
+  then mine* to compare. Their recording stays on their device unless they choose *Send to my teacher*.
+- **Your feedback:** sent recordings appear under *Teach → Reflections* with the reference beside
+  them. Write your feedback and send it; the learner sees it under the exercise.
+- Recordings are deleted after **90 days**, when the learner deletes them, or with their account.
+  If you want to keep notes, keep them in your feedback, not by downloading recordings.
+- Recordings made in Chrome or Android (WebM/Opus) may not play in Safari on older iPhones and Macs.
+  Listen on a Chrome-based browser or a recent Safari if one won't play.
+
 ## Reviewing (reviewers)
 
 Open **Review** to see courses waiting for review. You never see your own courses there.
@@ -102,6 +120,14 @@ Giani. Don't approve while you're in doubt. Every decision is saved in the audit
   *Teach → course → Certificates*. Give a reason; it's kept private and logged. The public
   page then says "revoked". A revoked certificate can't be reissued from the app yet, so
   to correct a misspelt name, ask a super admin (see limitations).
+
+### Running the audio retention job (admins)
+
+Expired recordings can't be played from the moment they expire, but their files must still be
+deleted. Once a day, either run `npm run audio:purge` on the server, or call
+`POST /api/cron/purge-audio` with the header `Authorization: Bearer <CRON_SECRET>` from your
+host's scheduler (Vercel Cron sends GET, which also works). It also removes uploaded reference
+recordings that no lesson uses after a day.
 
 ## Known limitations (this release)
 

@@ -89,7 +89,7 @@ export default async function LessonEditorPage({ params, searchParams }: PagePro
                       <summary className="cursor-pointer text-sm">{t.teach.edit}</summary>
                       <form action={updateBlock} className="mt-3 space-y-3">
                         <input type="hidden" name="blockId" value={b.id} />
-                        <BlockFields type={b.type as AuthorableBlockType} t={t} idPrefix={`b-${b.id}`} kind={b.contentKind} data={b.data as Record<string, unknown>} />
+                        <BlockFields type={b.type as AuthorableBlockType} t={t} idPrefix={`b-${b.id}`} kind={b.contentKind} data={b.data as Record<string, unknown>} lessonId={lesson.id} />
                         <button className={btnPrimary}>{t.teach.save}</button>
                       </form>
                     </details>
@@ -109,7 +109,7 @@ export default async function LessonEditorPage({ params, searchParams }: PagePro
               <summary className="cursor-pointer font-medium">{t.teach.addBlock}: {t.blockTypes[type]}</summary>
               <form action={addBlock} className="mt-3 space-y-3">
                 <input type="hidden" name="lessonId" value={lesson.id} />
-                <BlockFields type={type} t={t} idPrefix={`new-${type}`} />
+                <BlockFields type={type} t={t} idPrefix={`new-${type}`} lessonId={lesson.id} />
                 <button className={btnPrimary}>{t.teach.addBlock}</button>
               </form>
             </details>

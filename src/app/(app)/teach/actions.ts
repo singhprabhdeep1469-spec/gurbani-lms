@@ -215,6 +215,17 @@ function blockDataFromForm(type: AuthorableBlockType, form: FormData): unknown {
       return { title: localizedFromForm(form, "quizTitle") };
     case "ASSIGNMENT":
       return { prompt: localizedFromForm(form, "assignmentPrompt") };
+    case "RECITATION": {
+      const instructions = localizedFromForm(form, "recInstructions");
+      const lineIds = parseLineIds(str(form, "lineIds"));
+      return {
+        title: localizedFromForm(form, "recTitle"),
+        ...(instructions.en || instructions.pa ? { instructions } : {}),
+        ...(str(form, "practiceText") ? { practiceText: str(form, "practiceText") } : {}),
+        ...(lineIds.length ? { lineIds } : {}),
+        ...(str(form, "referenceAudioId") ? { referenceAudioId: str(form, "referenceAudioId"), reciter: "pending" } : {}),
+      };
+    }
     case "AUDIO":
     case "VIDEO":
       return {
@@ -234,8 +245,17 @@ async function validatedBlock(form: FormData, returnTo: string) {
   const kind = (allowed.length === 1 ? allowed[0] : str(form, "contentKind")) as ContentKind;
   const parsed = parseBlock(type.data, kind, blockDataFromForm(type.data, form));
   if (!parsed.ok) back(returnTo, "invalid", parsed.error);
-  if (type.data === "SHABAD") {
-    const ids = (parsed.data as { lineIds: string[] }).lineIds;
+  if (type.data === "RECITATION") {
+    const d = parsed.data as { referenceAudioId?: string; reciter?: string };
+    if (d.referenceAudioId) {
+      // The reciter's name always comes from the upload record, never from the form.
+      const asset = await db.audioAsset.findUnique({ where: { id: d.referenceAudioId }, select: { kind: true, reciter: true } });
+      if (asset?.kind !== "LESSON" || !asset.reciter) back(returnTo, "invalid", "Reference recording not found");
+      d.reciter = asset.reciter;
+    }
+  }
+  if (type.data === "SHABAD" || type.data === "RECITATION") {
+    const ids = (parsed.data as { lineIds?: string[] }).lineIds ?? [];
     const verified = await verifiedLineIds(ids);
     const missing = ids.filter((id) => !verified.has(id));
     if (missing.length) back(returnTo, "unknown-lines", missing.join(", "));

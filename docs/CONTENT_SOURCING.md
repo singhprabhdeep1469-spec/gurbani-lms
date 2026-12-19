@@ -56,6 +56,16 @@ sign-off.
 
 ## Audio
 
+**What the app does today (increment 6).** A teacher can attach a reference recording to a
+recitation-practice block. To upload one they must name the person speaking and confirm
+it is their own voice or that the reciter gave written permission (including offline use).
+The name is shown to learners ("Recorded by …"), and the recording is checked by the second
+reviewer before the course is published. This covers a teacher's own recordings of Gurmukhi
+letters, words and santhiya for their course.
+
+**Not yet:** a shared, library-wide reference recording for each Gurbani line (`LineAudio`).
+That needs the full process below and arrives with the Gurbani viewer.
+
 Reference pronunciation (santhiya) audio needs **written consent from the reciter** and
 a licence for our use (including offline caching). Record it on the `ContentSource` of
 kind `AUDIO`. Learner recordings are private, expire (`AudioAsset.expiresAt`), and are

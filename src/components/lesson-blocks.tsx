@@ -6,6 +6,8 @@ import { Suspense } from "react";
 import { getLinesForDisplay, type DisplayLine } from "@/server/gurbani";
 import { getQuizzesForDisplay } from "@/server/quiz";
 import { ReflectionArea } from "./assignment-block";
+import { RecitationArea } from "./recitation/recitation-area";
+import { ReferencePlayer } from "./recitation/recitation-practice";
 import { ContentKindBadge } from "./content-kind-badge";
 import { QuizAnswerKey } from "./quiz-answer-key";
 import { QuizForm, QuizResult } from "./quiz-block";
@@ -75,7 +77,7 @@ function ShabadLines({ lineIds, lines, t }: { lineIds: string[]; lines: Map<stri
 export async function LessonBlocks({
   blocks, locale, t, mode = "learner",
 }: { blocks: RenderableBlock[]; locale: string; t: Messages; mode?: "learner" | "preview" }) {
-  const lineIds = blocks.flatMap((b) => (b.type === "SHABAD" ? ((b.data as { lineIds?: string[] }).lineIds ?? []) : []));
+  const lineIds = blocks.flatMap((b) => (b.type === "SHABAD" || b.type === "RECITATION" ? ((b.data as { lineIds?: string[] }).lineIds ?? []) : []));
   const lines = new Map((await getLinesForDisplay(lineIds)).map((l) => [l.id, l]));
   const quizIds = blocks.filter((b) => b.type === "QUIZ").map((b) => b.id);
   const quizzes = mode === "learner" ? await getQuizzesForDisplay(quizIds) : {};
@@ -114,6 +116,40 @@ export async function LessonBlocks({
                 )}
               </div>
             )}
+            {b.type === "RECITATION" && (() => {
+              const referenceSrc = typeof d.referenceAudioId === "string" ? `/api/audio/${d.referenceAudioId}` : undefined;
+              const reciter = typeof d.reciter === "string" ? d.reciter : undefined;
+              return (
+                <div className="space-y-4">
+                  <h3 className="text-lg font-medium">{pickText(d.title, locale).text}</h3>
+                  {d.instructions != null && <Paragraphs {...pickText(d.instructions, locale)} />}
+                  <div className="space-y-3 rounded-md border border-border p-4">
+                    <p className="text-sm font-medium">{t.recitation.readThis}</p>
+                    {typeof d.practiceText === "string" && (
+                      <p lang="pa" className="whitespace-pre-line text-3xl leading-relaxed" style={{ fontFamily: "'Noto Sans Gurmukhi', var(--font-sans)" }} data-testid="practice-text">
+                        {d.practiceText}
+                      </p>
+                    )}
+                    {Array.isArray(d.lineIds) && d.lineIds.length > 0 && (
+                      <div className="space-y-2">
+                        <ContentKindBadge kind="SCRIPTURE" t={t} />
+                        <ShabadLines lineIds={d.lineIds as string[]} lines={lines} t={t} />
+                      </div>
+                    )}
+                  </div>
+                  {mode === "preview" ? (
+                    <>
+                      {referenceSrc && <ReferencePlayer src={referenceSrc} reciter={reciter} t={t.recitation} />}
+                      <p className="text-sm text-muted">{t.recitation.preview}</p>
+                    </>
+                  ) : (
+                    <Suspense fallback={null}>
+                      <RecitationArea blockId={b.id} referenceSrc={referenceSrc} reciter={reciter} t={t} />
+                    </Suspense>
+                  )}
+                </div>
+              );
+            })()}
             {b.type === "AUDIO" && (
               <div>
                 <h3 className="font-medium">{pickText(d.title, locale).text}</h3>

@@ -34,7 +34,7 @@ export default async function ReviewCoursePage({ params, searchParams }: PagePro
             <h2 className="font-medium">{t.review.checklist}</h2>
             <ul className="list-disc space-y-1 pl-6">
               <li>{t.review.check1}</li><li>{t.review.check2}</li><li>{t.review.check3}</li><li>{t.review.check4}</li>
-              <li>{t.review.check5}</li>
+              <li>{t.review.check5}</li><li>{t.review.check6}</li>
             </ul>
             <form className="space-y-3">
               <input type="hidden" name="courseId" value={course.id} />

@@ -170,7 +170,7 @@ gurbani-lms/
 | 3 | Gurbani viewer + importer | Licensed sources registered; Ang navigation, shabad view, layer toggles, first-letter search; seed course “Mool Mantar & Japji Sahib: Pauri 1–5” |
 | 4 | **Student progress** ✅ | Enrol, lesson completion, private streak, Sehaj Paath Ang tracker |
 | 5 | **Quizzes + spaced repetition** ✅ | MCQ, matching, reflections; SM-2 vocab review |
-| 6 | Gurmukhi audio practice | Reference audio (licensed), record-and-compare in browser, teacher feedback |
+| 6 | **Gurmukhi audio practice** ✅ | Recitation block: text to read (teacher-typed Gurmukhi letters/words, or verified Gurbani line ids), teacher reference recording (reciter named + rights confirmed, checked in course review), record-and-compare in the browser (Opus ~24 kbit/s, AAC on Safari, file fallback), opt-in send to teacher with voice notice, teacher feedback, 90-day expiry, local or S3/R2 storage |
 | 7 | **Certificates** ✅ | All lessons done + every quiz ≥ 70% → learner-chosen name, unguessable code, public `/verify/<code>` page (noindex), printable HTML certificate, PDF for Latin-script names, revoke with private reason + audit log |
 | 8 | i18n + offline | Punjabi UI, Gurmukhi fonts tested, PWA download-for-offline, progress outbox, low-bandwidth mode |
 

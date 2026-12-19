@@ -144,5 +144,5 @@ test("other teachers cannot read a learner's reflections", async ({ page }) => {
   await signUpAndOnboard(page, email);
   grantRoleCli(email, "TEACHER");
   await page.goto("/teach/submissions");
-  await expect(page.getByText("No reflections are waiting.")).toBeVisible();
+  await expect(page.getByText("Nothing is waiting for feedback.")).toBeVisible();
 });

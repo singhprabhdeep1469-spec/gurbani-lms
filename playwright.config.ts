@@ -11,7 +11,12 @@ export default defineConfig({
     baseURL,
     trace: "off",
     // Optional: point at a preinstalled Chromium (e.g. in sandboxes) instead of `npx playwright install`.
-    launchOptions: process.env.PW_CHROMIUM_PATH ? { executablePath: process.env.PW_CHROMIUM_PATH } : {},
+    launchOptions: {
+      ...(process.env.PW_CHROMIUM_PATH ? { executablePath: process.env.PW_CHROMIUM_PATH } : {}),
+      // A fake microphone (a test tone) so recitation recording can be tested.
+      args: ["--use-fake-ui-for-media-stream", "--use-fake-device-for-media-stream"],
+    },
+    permissions: ["microphone"],
   },
   projects: [{ name: "chromium", use: { ...devices["Desktop Chrome"] } }],
   webServer: {
@@ -19,6 +24,6 @@ export default defineConfig({
     command: `npx next start -p ${PORT}`,
     url: baseURL,
     reuseExistingServer: !process.env.CI,
-    env: { BETTER_AUTH_URL: baseURL, ALLOW_DEV_MAIL: "1", MAGIC_LINK_RATE_LIMIT_PER_MIN: "1000" },
+    env: { BETTER_AUTH_URL: baseURL, ALLOW_DEV_MAIL: "1", MAGIC_LINK_RATE_LIMIT_PER_MIN: "1000", CRON_SECRET: "e2e-cron-secret" },
   },
 });

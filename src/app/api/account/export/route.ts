@@ -17,7 +17,7 @@ export async function GET(request: Request) {
       lessonProgress: { select: { lessonId: true, startedAt: true, completedAt: true } },
       activityDays: { select: { day: true } },
       quizAttempts: { select: { blockId: true, answers: true, score: true, submittedAt: true } },
-      submissions: { select: { blockId: true, kind: true, text: true, status: true, feedback: true, createdAt: true } },
+      submissions: { select: { blockId: true, kind: true, text: true, status: true, feedback: true, createdAt: true, audio: { select: { id: true, mimeType: true, expiresAt: true } } } },
       reviewStates: { select: { cardId: true, dueAt: true, repetitions: true } },
       sehajPaaths: { select: { startedAt: true, completedAt: true, readings: { select: { ang: true, readAt: true } } } },
       certificates: { select: { courseId: true, verificationCode: true, nameOnCertificate: true, issuedAt: true, revokedAt: true } },

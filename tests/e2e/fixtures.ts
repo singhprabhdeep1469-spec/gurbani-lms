@@ -141,3 +141,53 @@ export function addMcqQuiz(lessonId: string) {
     return blockId;
   });
 }
+
+/** A one-second 440 Hz tone as a WAV file (a stand-in reference recording). */
+export function toneWav(seconds = 1, rate = 8000): Buffer {
+  const samples = seconds * rate;
+  const buf = Buffer.alloc(44 + samples * 2);
+  buf.write("RIFF", 0); buf.writeUInt32LE(36 + samples * 2, 4); buf.write("WAVE", 8);
+  buf.write("fmt ", 12); buf.writeUInt32LE(16, 16); buf.writeUInt16LE(1, 20); buf.writeUInt16LE(1, 22);
+  buf.writeUInt32LE(rate, 24); buf.writeUInt32LE(rate * 2, 28); buf.writeUInt16LE(2, 32); buf.writeUInt16LE(16, 34);
+  buf.write("data", 36); buf.writeUInt32LE(samples * 2, 40);
+  for (let i = 0; i < samples; i++) buf.writeInt16LE(Math.round(8000 * Math.sin((2 * Math.PI * 440 * i) / rate)), 44 + i * 2);
+  return buf;
+}
+
+/** Removes audio uploaded by e2e users with this email prefix: rows and files (local storage driver). */
+export function cleanupAudio(emailPrefix: string) {
+  return withDb(async (c) => {
+    const { rows } = await c.query<{ id: string; storageKey: string }>(
+      `SELECT id, "storageKey" FROM "AudioAsset" WHERE "uploadedById" IN (SELECT id FROM "user" WHERE email LIKE $1)`,
+      [`${emailPrefix}%`],
+    );
+    const { rm } = await import("node:fs/promises");
+    const root = (await import("node:path")).resolve(process.env.STORAGE_DIR ?? ".storage");
+    for (const r of rows) await rm(`${root}/${r.storageKey}`, { force: true });
+    await c.query(`DELETE FROM "AudioAsset" WHERE id = ANY($1)`, [rows.map((r) => r.id)]);
+    return rows.length;
+  });
+}
+
+export function storageKeyOf(audioId: string) {
+  return withDb(async (c) => (await c.query<{ storageKey: string }>(`SELECT "storageKey" FROM "AudioAsset" WHERE id = $1`, [audioId])).rows[0]?.storageKey);
+}
+
+/** A learner recording that expired yesterday (file + row), for the retention job test. */
+export function insertExpiredRecording(userEmail: string) {
+  return withDb(async (c) => {
+    const { mkdir, writeFile } = await import("node:fs/promises");
+    const path = await import("node:path");
+    const key = `recordings/e2e/${Date.now()}.wav`;
+    const file = path.resolve(process.env.STORAGE_DIR ?? ".storage", key);
+    await mkdir(path.dirname(file), { recursive: true });
+    await writeFile(file, toneWav());
+    const id = `e2eexpired${Date.now()}`;
+    await c.query(
+      `INSERT INTO "AudioAsset" (id, kind, "storageKey", "mimeType", "sizeBytes", "uploadedById", "expiresAt")
+       VALUES ($1, 'SUBMISSION', $2, 'audio/wav', 100, (SELECT id FROM "user" WHERE email = $3), now() - interval '1 day')`,
+      [id, key, userEmail],
+    );
+    return { id, file };
+  });
+}

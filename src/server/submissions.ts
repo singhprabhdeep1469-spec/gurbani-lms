@@ -36,11 +36,15 @@ function visibleTo(user: CurrentUser) {
 
 export function submissionQueue(user: CurrentUser) {
   return db.submission.findMany({
-    where: { status: "SUBMITTED", kind: "REFLECTION", ...visibleTo(user) },
+    // Expired recordings drop out of the queue (the file is deleted by the retention job).
+    where: {
+      status: "SUBMITTED", ...visibleTo(user),
+      OR: [{ kind: "REFLECTION" }, { kind: "RECITATION", audio: { expiresAt: { gt: new Date() } } }],
+    },
     orderBy: { createdAt: "asc" },
     take: 100,
     select: {
-      id: true, text: true, createdAt: true,
+      id: true, kind: true, text: true, createdAt: true, audioId: true,
       user: { select: { name: true } }, // first name only shown; no email to limit exposure
       block: { select: { data: true, lesson: { select: { title: true, module: { select: { course: { select: { title: true } } } } } } } },
     },

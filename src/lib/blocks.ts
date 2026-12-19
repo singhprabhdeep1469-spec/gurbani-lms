@@ -1,6 +1,6 @@
 import { z } from "zod";
 import type { BlockType, ContentKind } from "@/generated/prisma/enums";
-import { requiredLocalizedTextSchema } from "./localized";
+import { localizedTextSchema, requiredLocalizedTextSchema } from "./localized";
 
 /**
  * Lesson block payloads. The shape of LessonBlock.data for each BlockType is defined
@@ -13,15 +13,14 @@ const httpsUrl = z
   .url()
   .refine((u) => u.startsWith("https://"), "Must be an https:// link");
 
+const lineIdsSchema = z
+  .array(z.string().trim().regex(/^[a-z0-9_-]+:[A-Za-z0-9_-]+$/, "Line ids look like banidb:12345"))
+  .min(1);
+
 export const blockDataSchemas = {
   TEXT: z.object({ body: requiredLocalizedTextSchema }),
   /** Refers to sourced Gurbani lines by id. Never contains the text itself. */
-  SHABAD: z.object({
-    lineIds: z
-      .array(z.string().trim().regex(/^[a-z0-9_-]+:[A-Za-z0-9_-]+$/, "Line ids look like banidb:12345"))
-      .min(1)
-      .max(60),
-  }),
+  SHABAD: z.object({ lineIds: lineIdsSchema.max(60) }),
   AUDIO: z.object({ url: httpsUrl, title: requiredLocalizedTextSchema, transcript: requiredLocalizedTextSchema }),
   /** WCAG: every video needs a transcript; captions file strongly recommended. */
   VIDEO: z.object({
@@ -34,9 +33,25 @@ export const blockDataSchemas = {
   QUIZ: z.object({ title: requiredLocalizedTextSchema }),
   /** A short written reflection, read privately by the course's teacher. */
   ASSIGNMENT: z.object({ prompt: requiredLocalizedTextSchema }),
+  /**
+   * Read-aloud practice. What to read is EITHER Gurmukhi teaching text typed by the teacher
+   * (letters, words, Punjabi sentences — never Gurbani) OR sourced Gurbani lines by id, or both.
+   * The optional reference recording is an uploaded AudioAsset, reviewed with the course.
+   */
+  RECITATION: z
+    .object({
+      title: requiredLocalizedTextSchema,
+      instructions: localizedTextSchema.optional(),
+      practiceText: z.string().trim().max(2000).optional(),
+      lineIds: lineIdsSchema.max(10).optional(),
+      referenceAudioId: z.string().regex(/^[a-z0-9]{20,40}$/, "Invalid recording id").optional(),
+      reciter: z.string().trim().min(2).max(120).optional(),
+    })
+    .refine((d) => !!d.practiceText || (d.lineIds?.length ?? 0) > 0, "Add something to read: practice text or Gurbani line ids")
+    .refine((d) => !d.referenceAudioId || !!d.reciter, "Name the person speaking in the reference recording"),
 } as const;
 
-export const AUTHORABLE_BLOCK_TYPES = ["TEXT", "SHABAD", "AUDIO", "VIDEO", "QUIZ", "ASSIGNMENT"] as const satisfies readonly BlockType[];
+export const AUTHORABLE_BLOCK_TYPES = ["TEXT", "SHABAD", "AUDIO", "VIDEO", "QUIZ", "ASSIGNMENT", "RECITATION"] as const satisfies readonly BlockType[];
 export type AuthorableBlockType = (typeof AUTHORABLE_BLOCK_TYPES)[number];
 
 export type BlockData<T extends AuthorableBlockType> = z.infer<(typeof blockDataSchemas)[T]>;
@@ -53,6 +68,7 @@ export const ALLOWED_KINDS: Record<AuthorableBlockType, readonly ContentKind[]> 
   VIDEO: ["TEACHING", "COMMENTARY"],
   QUIZ: ["TEACHING"],
   ASSIGNMENT: ["TEACHING"],
+  RECITATION: ["TEACHING"],
 };
 
 export function parseBlock(type: AuthorableBlockType, kind: ContentKind, data: unknown) {

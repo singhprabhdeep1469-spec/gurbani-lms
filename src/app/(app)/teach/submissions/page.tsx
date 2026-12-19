@@ -1,12 +1,13 @@
 import type { Metadata } from "next";
 import { btnPrimary, Flash, inputCls } from "@/components/forms";
-import { format, getMessages } from "@/i18n";
+import { format, getMessages, type Messages } from "@/i18n";
+import { ReferencePlayer } from "@/components/recitation/recitation-practice";
 import { pickText } from "@/lib/localized";
 import { requirePermission } from "@/server/session";
 import { submissionQueue } from "@/server/submissions";
 import { sendFeedback } from "../actions";
 
-export const metadata: Metadata = { title: "Reflections" };
+export const metadata: Metadata = { title: "Learner work" };
 
 export default async function SubmissionsPage({ searchParams }: PageProps<"/teach/submissions">) {
   const user = await requirePermission("submission.review");
@@ -24,9 +25,13 @@ export default async function SubmissionsPage({ searchParams }: PageProps<"/teac
               <p className="text-sm text-muted">
                 {pickText(s.block.lesson.module.course.title, user.locale).text} · {pickText(s.block.lesson.title, user.locale).text}
               </p>
-              <p className="font-medium">{pickText((s.block.data as { prompt?: unknown }).prompt, user.locale).text}</p>
+              {s.kind === "RECITATION" ? (
+                <RecitationSubmission data={s.block.data as Record<string, unknown>} audioId={s.audioId} locale={user.locale} t={t} />
+              ) : (
+                <p className="font-medium">{pickText((s.block.data as { prompt?: unknown }).prompt, user.locale).text}</p>
+              )}
               <p className="text-sm">{format(t.submissions.from, { name: s.user.name || "—" })}</p>
-              <blockquote className="whitespace-pre-line border-l-4 border-border pl-3">{s.text}</blockquote>
+              {s.text && <blockquote className="whitespace-pre-line border-l-4 border-border pl-3">{s.text}</blockquote>}
               <form action={sendFeedback} className="space-y-2">
                 <input type="hidden" name="submissionId" value={s.id} />
                 <label htmlFor={`fb-${s.id}`} className="block text-sm font-medium">{t.submissions.feedback}</label>
@@ -36,6 +41,25 @@ export default async function SubmissionsPage({ searchParams }: PageProps<"/teac
             </li>
           ))}
         </ul>
+      )}
+    </div>
+  );
+}
+
+function RecitationSubmission({ data, audioId, locale, t }: { data: Record<string, unknown>; audioId: string | null; locale: string; t: Messages }) {
+  return (
+    <div className="space-y-3" data-testid="recitation-submission">
+      <p className="font-medium">{t.blockTypes.RECITATION}: {pickText(data.title, locale).text}</p>
+      {typeof data.practiceText === "string" && <p lang="pa" className="whitespace-pre-line text-2xl">{data.practiceText}</p>}
+      {Array.isArray(data.lineIds) && <p className="font-mono text-sm text-muted">{(data.lineIds as string[]).join(", ")}</p>}
+      {typeof data.referenceAudioId === "string" && (
+        <ReferencePlayer src={`/api/audio/${data.referenceAudioId}`} reciter={String(data.reciter ?? "")} t={t.recitation} />
+      )}
+      {audioId && (
+        <div>
+          <p className="font-medium">{t.submissions.recording}</p>
+          <audio controls preload="none" src={`/api/audio/${audioId}`} className="w-full" />
+        </div>
       )}
     </div>
   );

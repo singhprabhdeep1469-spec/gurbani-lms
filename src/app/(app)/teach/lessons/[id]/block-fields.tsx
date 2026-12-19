@@ -2,11 +2,12 @@ import { inputCls, LocalizedFields } from "@/components/forms";
 import type { ContentKind } from "@/generated/prisma/enums";
 import type { Messages } from "@/i18n";
 import { ALLOWED_KINDS, type AuthorableBlockType } from "@/lib/blocks";
+import { ReferenceField } from "@/components/recitation/reference-field";
 
 /** Fields for one block type, optionally pre-filled with an existing block's data. */
 export function BlockFields({
-  type, t, idPrefix, kind, data,
-}: { type: AuthorableBlockType; t: Messages; idPrefix: string; kind?: ContentKind; data?: Record<string, unknown> }) {
+  type, t, idPrefix, kind, data, lessonId,
+}: { type: AuthorableBlockType; t: Messages; idPrefix: string; kind?: ContentKind; data?: Record<string, unknown>; lessonId: string }) {
   const kinds = ALLOWED_KINDS[type];
   return (
     <div className="space-y-3">
@@ -41,6 +42,26 @@ export function BlockFields({
       )}
       {type === "ASSIGNMENT" && (
         <LocalizedFields idPrefix={idPrefix} name="assignmentPrompt" labelEn={t.teachQuiz.promptAssignmentEn} labelPa={t.teachQuiz.promptAssignmentPa} value={data?.prompt} multiline />
+      )}
+      {type === "RECITATION" && (
+        <>
+          <LocalizedFields idPrefix={idPrefix} name="recTitle" labelEn={t.teachRecitation.titleEn} labelPa={t.teach.titlePa} value={data?.title} />
+          <LocalizedFields idPrefix={idPrefix} name="recInstructions" labelEn={t.teachRecitation.instructionsEn} labelPa={t.teachRecitation.instructionsPa} value={data?.instructions} multiline required={false} />
+          <div className="space-y-1">
+            <label htmlFor={`${idPrefix}-practice`} className="block text-sm font-medium">{t.teachRecitation.practiceText}</label>
+            <textarea id={`${idPrefix}-practice`} name="practiceText" lang="pa" rows={3} maxLength={2000} className={`${inputCls} text-xl`}
+              defaultValue={String(data?.practiceText ?? "")} aria-describedby={`${idPrefix}-practice-help`} />
+            <p id={`${idPrefix}-practice-help`} className="text-sm text-muted">{t.teachRecitation.practiceHelp}</p>
+          </div>
+          <div className="space-y-1">
+            <label htmlFor={`${idPrefix}-rlines`} className="block text-sm font-medium">{t.teachRecitation.lineIds}</label>
+            <input id={`${idPrefix}-rlines`} name="lineIds" className={`${inputCls} font-mono`} defaultValue={((data?.lineIds as string[]) ?? []).join(", ")} />
+          </div>
+          <ReferenceField
+            lessonId={lessonId} idPrefix={idPrefix} t={t.teachRecitation} tr={t.recitation}
+            current={typeof data?.referenceAudioId === "string" ? { id: data.referenceAudioId, reciter: String(data.reciter ?? "") } : undefined}
+          />
+        </>
       )}
       {(type === "AUDIO" || type === "VIDEO") && (
         <>

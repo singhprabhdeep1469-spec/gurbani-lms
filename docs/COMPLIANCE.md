@@ -20,6 +20,13 @@
 | Reflections are private | only the learner and the course's teacher (or a platform admin) can read them; other teachers cannot |
 | Quiz answers are kept with each attempt | shown to the learner; included in export; retention period is open question 5 |
 | Certificates are opt-in and show only what the learner chose | learner types the printed name and ticks a notice that name, course and date are visible to anyone with the link; no email or account id on the page or PDF; `/verify/*` is `noindex`; codes are random (~58 bits), not sequential |
+| Voice recordings stay on the device unless the learner sends them | recording, playback and compare run in the browser; nothing is uploaded until "Send to my teacher" |
+| Separate, versioned notice before the first recording is sent | `ConsentRecord` kind `VOICE_RECORDING`, version in `src/lib/audio.ts`; says who hears it, 90-day deletion, never used for AI training |
+| Recordings are private | only the learner, the course's teacher and platform admins can play them; others get 404; never cached publicly |
+| Recordings expire | `AudioAsset.expiresAt` = 90 days; expired files are unplayable at once and deleted by the daily job (`npm run audio:purge` or `/api/cron/purge-audio`) |
+| Learner can delete a recording; account deletion deletes files | "Delete my recording"; `deleteUserRecordings` runs before the account row is deleted |
+| Only the latest unanswered take is kept | sending a new take deletes earlier takes the teacher hasn't answered |
+| Uploads are checked by content, not by the browser's claim | file signature check; size limits 2 MB (learner) and 5 MB (reference) |
 | Revocation reasons are private | stored on the certificate and in `AuditLog`; the public page only says "revoked" and the date |
 | No ads, no tracking scripts | none included; keep it that way |
 
@@ -44,3 +51,4 @@ a lawyer has reviewed that flow.
 4. Data residency: is a single EU or US Postgres region acceptable for Indian users under DPDP's cross-border rules?
 5. How long to keep learner recordings and quiz answers.
 6. Certificates: the MVP asks for an explicit acknowledgement before a name is published at a verification URL (see the table above). A reviewer should confirm this is enough, and whether deleting an account (which deletes its certificates, so old links then say "no certificate") is the right behaviour, or whether a "withdraw certificate" option without deleting the account is needed.
+7. Voice recordings: is a recording of someone reading aloud "biometric" data anywhere we operate? We never use it to identify people, which under GDPR keeps it out of the special categories, but this should be confirmed for India (DPDP) and the US states with biometric laws (e.g. Illinois BIPA). Is 90 days the right retention period?
