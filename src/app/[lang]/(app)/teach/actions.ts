@@ -9,7 +9,7 @@ import { localizedFromForm, requiredLocalizedTextSchema, localizedTextSchema, sl
 import { CATALOG_TAG, courseTag } from "@/server/catalog";
 import {
   copyCourse, courseIdOfBlock, courseIdOfLesson, courseIdOfModule, getCourseTree, moveItem,
-  nextPosition, requireEditableCourse, uniqueCourseSlug, verifiedLineIds,
+  nextPosition, openSubmitterId, requireEditableCourse, uniqueCourseSlug, verifiedLineIds,
 } from "@/server/courses";
 import { db } from "@/server/db";
 import { lineRefs, matchingPairsSchema, parseMcqOptions, parsePairs } from "@/lib/quiz";
@@ -97,7 +97,10 @@ export async function submitForReview(form: FormData) {
 export async function withdrawFromReview(form: FormData) {
   const user = await requireUser();
   const course = await db.course.findUnique({ where: { id: str(form, "courseId") } });
-  if (!course || course.status !== "IN_REVIEW" || course.ownerId !== user.id) back("/teach", "locked");
+  // The owner, or whoever submitted it (e.g. an admin revising a course whose author left).
+  if (!course || course.status !== "IN_REVIEW" || (course.ownerId !== user.id && (await openSubmitterId(course.id)) !== user.id)) {
+    back("/teach", "locked");
+  }
   await db.$transaction([
     db.course.update({ where: { id: course.id }, data: { status: "DRAFT" } }),
     db.reviewRequest.updateMany({

@@ -5,7 +5,7 @@ import { btnPrimary, btnSecondary, Flash, inputCls } from "@/components/forms";
 import { format } from "@/i18n";
 import { canDecideReview } from "@/lib/course-rules";
 import { pickText } from "@/lib/localized";
-import { getCourseTree } from "@/server/courses";
+import { getCourseTree, openSubmitterId } from "@/server/courses";
 import { requirePermission } from "@/server/session";
 import { approveCourse, requestChanges } from "../actions";
 import { getT, uiLocale } from "@/i18n/server";
@@ -18,14 +18,14 @@ export default async function ReviewCoursePage({ params, searchParams }: PagePro
   if (!course || course.status !== "IN_REVIEW") notFound();
   const t = await getT();
   const locale = await uiLocale();
-  const canDecide = canDecideReview(user.grants, user.id, course);
+  const canDecide = canDecideReview(user.grants, user.id, course, await openSubmitterId(course.id));
 
   return (
     <div className="space-y-8">
       <Link href="/review" className="text-sm underline">← {t.review.title}</Link>
       <div>
         <h1 className="text-2xl font-semibold">{pickText(course.title, locale).text}</h1>
-        <p className="text-muted">{format(t.review.by, { name: course.owner.name || course.owner.email })}</p>
+        <p className="text-muted">{format(t.review.by, { name: course.owner?.name || course.owner?.email || t.review.formerAuthor })}</p>
       </div>
       <Flash msg={msg} t={t} />
       <CoursePreview course={course} locale={locale} t={t} />

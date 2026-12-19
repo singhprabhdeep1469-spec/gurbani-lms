@@ -238,3 +238,37 @@ export function addVideoBlock(lessonId: string) {
     ),
   );
 }
+
+/** For account deletion: a draft and a published course owned by an existing user, with a learner and a past review. */
+export function insertOwnedCourses(run: string, ownerEmail: string, learnerEmail: string) {
+  const ids = { draft: `e2e-del-draft-${run}`, published: `e2e-del-pub-${run}`, review: `e2e-del-rr-${run}`, learner: `e2e-del-learner-${run}` };
+  return withDb(async (c) => {
+    const { rows } = await c.query(`SELECT id FROM "user" WHERE email = $1`, [ownerEmail]);
+    const owner = rows[0].id as string;
+    for (const [id, published] of [[ids.draft, false], [ids.published, true]] as const) {
+      await c.query(
+        `INSERT INTO "Course" (id, slug, title, summary, status, "ownerId", "publishedAt", "updatedAt")
+         VALUES ($1, $1, $2, '{"en":"x"}', $3, $4, $5, now())`,
+        [id, JSON.stringify({ en: published ? `Published ${run}` : `Draft ${run}` }), published ? "PUBLISHED" : "DRAFT", owner, published ? new Date() : null],
+      );
+    }
+    await c.query(`INSERT INTO "ReviewRequest" (id, "courseId", "submittedById", decision, "decidedAt") VALUES ($1, $2, $3, 'PUBLISHED', now())`, [ids.review, ids.published, owner]);
+    await c.query(`INSERT INTO "user" (id, name, email, "updatedAt") VALUES ($1, 'Learner', $2, now())`, [ids.learner, learnerEmail]);
+    await c.query(`INSERT INTO "Enrollment" (id, "userId", "courseId") VALUES ($1, $2, $3)`, [`${ids.learner}-enr`, ids.learner, ids.published]);
+    return ids;
+  });
+}
+
+export function courseOwnership(ids: { draft: string; published: string; review: string; learner: string }) {
+  return withDb(async (c) => ({
+    draft: (await c.query(`SELECT 1 FROM "Course" WHERE id = $1`, [ids.draft])).rowCount,
+    published: (await c.query(`SELECT "ownerId", status FROM "Course" WHERE id = $1`, [ids.published])).rows[0],
+    review: (await c.query(`SELECT "submittedById" FROM "ReviewRequest" WHERE id = $1`, [ids.review])).rows[0],
+    enrolments: (await c.query(`SELECT 1 FROM "Enrollment" WHERE "courseId" = $1`, [ids.published])).rowCount,
+  }));
+}
+
+/** Removes courses by id (for courses whose owner was deleted, which `cleanup` can't find). */
+export function removeCourses(ids: string[]) {
+  return withDb((c) => c.query(`DELETE FROM "Course" WHERE id = ANY($1)`, [ids]));
+}

@@ -2,7 +2,8 @@ import type { ContentStatus } from "@/generated/prisma/enums";
 import { can, canReview, type RoleGrant } from "./auth/rbac";
 
 export interface CourseRef {
-  ownerId: string;
+  /** Null when the author's account was deleted; then only `course.editAny` may change it. */
+  ownerId: string | null;
   status: ContentStatus;
   isTemplate: boolean;
 }
@@ -18,8 +19,9 @@ export function canSubmitForReview(grants: readonly RoleGrant[], userId: string,
   return !course.isTemplate && canEditCourse(grants, userId, course);
 }
 
-export function canDecideReview(grants: readonly RoleGrant[], userId: string, course: CourseRef): boolean {
-  return course.status === "IN_REVIEW" && canReview(grants, userId, course.ownerId);
+/** `submittedById`: who sent the open review request (from `openSubmitterId`). */
+export function canDecideReview(grants: readonly RoleGrant[], userId: string, course: CourseRef, submittedById: string | null = null): boolean {
+  return course.status === "IN_REVIEW" && canReview(grants, userId, course.ownerId, submittedById);
 }
 
 /** Move a published course back to draft to change it (it is hidden until re-approved). */

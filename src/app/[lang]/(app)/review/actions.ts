@@ -2,6 +2,7 @@
 import { updateTag } from "next/cache";
 import { redirect } from "next/navigation";
 import { canDecideReview } from "@/lib/course-rules";
+import { openSubmitterId } from "@/server/courses";
 import { CATALOG_TAG, courseTag } from "@/server/catalog";
 import { db } from "@/server/db";
 import { requirePermission } from "@/server/session";
@@ -12,7 +13,7 @@ async function decide(form: FormData, approve: boolean) {
   const notes = String(form.get("notes") ?? "").trim();
   const course = await db.course.findUnique({ where: { id: courseId } });
   // Two-person rule is enforced here, not only in the UI.
-  if (!course || !canDecideReview(user.grants, user.id, course)) redirect("/review?msg=locked");
+  if (!course || !canDecideReview(user.grants, user.id, course, await openSubmitterId(courseId))) redirect("/review?msg=locked");
   if (!approve && !notes) redirect(`/review/${courseId}?msg=notes-required`);
 
   const now = new Date();

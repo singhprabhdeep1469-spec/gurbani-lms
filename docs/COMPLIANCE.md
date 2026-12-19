@@ -12,7 +12,7 @@
 | Consent recorded with document version, append-only | `ConsentRecord`; versions in `src/lib/legal.ts` |
 | Re-consent when terms/privacy change | bump version in `src/lib/legal.ts` → users see `/welcome` again |
 | Right of access / portability | `GET /api/account/export` (JSON, no auth tokens) |
-| Right to erasure | `/account` → delete (cascades; recordings in storage: TODO at media increment) |
+| Right to erasure | `/account` → delete (`src/server/account.ts`). Personal rows cascade; recording files are deleted from storage. A teacher's never-published courses are deleted. Courses that were ever published stay for their learners with the owner cleared (no name or account link), and the page lists both before the person confirms |
 | Admin actions audited | `AuditLog` (role grants/revokes, deletions) |
 | No passwords stored | magic link + OAuth only |
 | Progress is private | streaks and Sehaj Paath are visible only to the learner; no leaderboards |
@@ -60,3 +60,4 @@ a lawyer has reviewed that flow.
 7. Voice recordings: is a recording of someone reading aloud "biometric" data anywhere we operate? We never use it to identify people, which under GDPR keeps it out of the special categories, but this should be confirmed for India (DPDP) and the US states with biometric laws (e.g. Illinois BIPA). Is 90 days the right retention period?
 8. Cookies: the only non-essential-looking cookie is `lang` (language preference the person chose). We treat it as strictly necessary to provide the service they asked for, so there is no cookie banner. A reviewer should confirm this under UK PECR / the EU ePrivacy rules, and confirm that loading a YouTube or Vimeo player after a click-through notice is enough.
 9. Shared devices: lessons saved for offline use stay readable on the device for up to 30 days until the person signs out or removes them. They contain the course and that person's lesson-completion ticks, nothing else. Is the notice on the save button enough, or should saving warn about shared devices?
+10. A teacher who deletes their account: their published courses stay for learners, with their name and account removed, because learners' progress and certificates depend on them. The course text they wrote and any reference recording of their own voice in those courses also stay. Is keeping that authored content (and especially the voice recording) defensible under GDPR Art. 17(3) / legitimate interest and DPDP, or should deletion also remove their reference recordings, or offer the choice? Today the account page tells them which courses stay and to ask an admin first if they want one taken down.

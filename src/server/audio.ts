@@ -154,6 +154,17 @@ export async function deleteUserRecordings(userId: string) {
   return deleteAudioAssets(assets.map((a) => a.id));
 }
 
+/**
+ * For account deletion: reference recordings the user uploaded that no remaining course uses.
+ * (Ones still used by a kept, published course stay with that course.)
+ */
+export async function deleteUnusedReferences(userId: string) {
+  const assets = await db.audioAsset.findMany({ where: { uploadedById: userId, kind: "LESSON" }, select: { id: true } });
+  const unused: string[] = [];
+  for (const a of assets) if ((await coursesUsingReference(a.id)).length === 0) unused.push(a.id);
+  return deleteAudioAssets(unused);
+}
+
 // ───────────── Serving ─────────────
 
 /** Courses whose recitation blocks use this reference recording. */

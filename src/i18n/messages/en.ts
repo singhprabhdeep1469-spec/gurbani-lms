@@ -100,6 +100,8 @@ const en = {
     exportHelp: "A copy of everything we hold about you.",
     delete: "Delete my account",
     deleteHelp: "This permanently deletes your account, progress and recordings. Issued certificates stop verifying.",
+    coursesRemoved: "These courses were never published, so they will be deleted with your account:",
+    coursesKept: "These courses have been published, so they stay for their learners. Your name and account are removed from them, and platform admins look after them. To have one taken down instead, ask an admin before you delete your account:",
     deleteConfirm: "Type DELETE to confirm",
   },
   admin: {
@@ -203,6 +205,7 @@ const en = {
     backToCourse: "Back to course",
   },
   review: {
+    formerAuthor: "a former teacher (account deleted)",
     title: "Review queue",
     empty: "Nothing is waiting for your review.",
     by: "by {name}",

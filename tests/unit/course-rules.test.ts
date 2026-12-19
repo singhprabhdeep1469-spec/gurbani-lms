@@ -27,6 +27,17 @@ describe("course rules", () => {
     expect(canDecideReview(teacher, "t2", inReview)).toBe(false);
     expect(canDecideReview(reviewer, "r1", draft)).toBe(false);
   });
+  it("leaves a course whose author's account was deleted to platform admins", () => {
+    const orphan = { ...draft, ownerId: null };
+    expect(canEditCourse(teacher, "t1", orphan)).toBe(false);
+    expect(canEditCourse(admin, "a1", orphan)).toBe(true);
+    expect(canRevise(teacher, "t1", { ...orphan, status: "PUBLISHED" })).toBe(false);
+    expect(canRevise(admin, "a1", { ...orphan, status: "PUBLISHED" })).toBe(true);
+    // The admin who submitted the revision can't also approve it.
+    const inReview = { ...orphan, status: "IN_REVIEW" as const };
+    expect(canDecideReview(admin, "a1", inReview, "a1")).toBe(false);
+    expect(canDecideReview(reviewer, "r1", inReview, "a1")).toBe(true);
+  });
   it("lets owners revise published courses", () => {
     expect(canRevise(teacher, "t1", { ...draft, status: "PUBLISHED" })).toBe(true);
     expect(canRevise(teacher, "t2", { ...draft, status: "PUBLISHED" })).toBe(false);

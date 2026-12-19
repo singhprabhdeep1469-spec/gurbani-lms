@@ -149,6 +149,17 @@ recordings that no lesson uses after a day.
 - **Videos** from YouTube or Vimeo show a "Load video" button first, so nothing loads from
   those sites (and no data is used) until a learner asks.
 
+## When a teacher deletes their account (admins)
+
+- Courses that were never published are deleted with the account.
+- Courses that were ever published stay, so learners keep their progress and certificates.
+  They no longer have an owner: reviewers see "a former teacher (account deleted)", and only
+  platform admins can revise them. The audit log records `course.ownerDeleted` for each.
+- The teacher's own account page lists which courses will be deleted and which kept before
+  they confirm. If they want a published course taken down, archive it for them first.
+- The two-person rule still applies: an admin who revises such a course and submits it can't
+  approve it themselves; another reviewer must.
+
 ## Known limitations (this release)
 
 - Teachers can't yet see their learners' progress. That comes with cohorts.

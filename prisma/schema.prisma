@@ -318,8 +318,10 @@ model Course {
   isTemplate  Boolean       @default(false)
   /// The template (or course) this one was copied from, if any.
   copiedFromId String?
-  ownerId     String
-  owner       User          @relation("CourseOwner", fields: [ownerId], references: [id])
+  /// Null once the author deletes their account: a course that was ever published stays
+  /// for its learners (enrolments, certificates), without the author's name. Admins manage it.
+  ownerId     String?
+  owner       User?         @relation("CourseOwner", fields: [ownerId], references: [id], onDelete: SetNull)
   sangatId    String?
   sangat      Sangat?       @relation(fields: [sangatId], references: [id], onDelete: SetNull)
   publishedAt DateTime?
@@ -403,10 +405,10 @@ model ReviewRequest {
   id            String        @id @default(cuid())
   courseId      String
   course        Course        @relation(fields: [courseId], references: [id], onDelete: Cascade)
-  submittedById String
-  submittedBy   User          @relation("Submitter", fields: [submittedById], references: [id])
+  submittedById String?       // null once the author's account is deleted
+  submittedBy   User?         @relation("Submitter", fields: [submittedById], references: [id], onDelete: SetNull)
   reviewerId    String?
-  reviewer      User?         @relation("Reviewer", fields: [reviewerId], references: [id])
+  reviewer      User?         @relation("Reviewer", fields: [reviewerId], references: [id], onDelete: SetNull)
   decision      ContentStatus? // PUBLISHED (approved) or DRAFT (changes requested)
   notes         String?
   createdAt     DateTime      @default(now())

@@ -14,9 +14,14 @@ export default async function ReviewQueuePage({ searchParams }: PageProps<"/[lan
   const t = await getT();
   const locale = await uiLocale();
   const { msg } = await searchParams;
-  // Your own courses are never in your queue (two-person rule).
+  // Your own courses, and changes you submitted, are never in your queue (two-person rule).
+  // (`not` alone would also hide courses whose author's account was deleted.)
   const courses = await db.course.findMany({
-    where: { status: "IN_REVIEW", ownerId: { not: user.id } },
+    where: {
+      status: "IN_REVIEW",
+      OR: [{ ownerId: null }, { ownerId: { not: user.id } }],
+      reviews: { none: { decidedAt: null, submittedById: user.id } },
+    },
     orderBy: { updatedAt: "asc" },
     select: { id: true, title: true, owner: { select: { name: true, email: true } } },
   });
@@ -29,7 +34,7 @@ export default async function ReviewQueuePage({ searchParams }: PageProps<"/[lan
           {courses.map((c) => (
             <li key={c.id} className="rounded-md border border-border bg-surface p-3">
               <Link href={`/review/${c.id}`} className="font-medium underline">{pickText(c.title, locale).text}</Link>{" "}
-              <span className="text-muted">{format(t.review.by, { name: c.owner.name || c.owner.email })}</span>
+              <span className="text-muted">{format(t.review.by, { name: c.owner?.name || c.owner?.email || t.review.formerAuthor })}</span>
             </li>
           ))}
         </ul>
