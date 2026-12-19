@@ -19,3 +19,37 @@ export function magicLinkEmail(locale: Locale, url: string, minutes: number) {
   }
   return { subject: t.email.signInSubject, text: parts.join("\n") };
 }
+
+export type OwnerNotice = "approved" | "changes" | "takenDown" | "restored";
+
+const SUBJECT = { approved: "approvedSubject", changes: "changesSubject", takenDown: "takenDownSubject", restored: "restoredSubject" } as const;
+const BODY = { approved: "approvedBody", changes: "changesBody", takenDown: "takenDownBody", restored: "restoredBody" } as const;
+
+/**
+ * Tells a course owner what a reviewer or platform admin did to their course.
+ * `courseTitle` gives the title per content language; `message` is the reviewer's notes or
+ * the admin's message to the owner, shown once, exactly as written. The private take-down
+ * reason is never passed here.
+ */
+export function ownerNoticeEmail(
+  kind: OwnerNotice,
+  locale: Locale,
+  opts: { courseTitle: (l: Locale) => string; url: string; message?: string | null },
+) {
+  const t = getMessages(locale);
+  const subject = (l: Locale) => format(getMessages(l).email[SUBJECT[kind]], { course: opts.courseTitle(l) });
+  const body = (l: Locale) => {
+    const m = getMessages(l);
+    return format(m.email[BODY[kind]], { course: opts.courseTitle(l), app: m.app.name });
+  };
+  const message = opts.message?.trim();
+  const parts = [body(locale), ""];
+  if (kind === "changes" || kind === "approved") {
+    if (message) parts.push(t.email.reviewerNotes, message, "");
+  } else if (kind === "takenDown") {
+    parts.push(...(message ? [t.email.adminMessage, message] : [t.email.noMessage]), "");
+  }
+  parts.push(t.email.openCourse, opts.url, "", format(t.email.footer, { app: t.app.name }));
+  if (locale !== DEFAULT_LOCALE) parts.push("", "—", subject(DEFAULT_LOCALE), body(DEFAULT_LOCALE));
+  return { subject: subject(locale), text: parts.join("\n") };
+}

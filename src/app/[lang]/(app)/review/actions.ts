@@ -5,6 +5,7 @@ import { canDecideReview } from "@/lib/course-rules";
 import { openSubmitterId } from "@/server/courses";
 import { CATALOG_TAG, courseTag } from "@/server/catalog";
 import { db } from "@/server/db";
+import { notifyCourseOwner } from "@/server/notify";
 import { requirePermission } from "@/server/session";
 
 async function decide(form: FormData, approve: boolean) {
@@ -39,6 +40,7 @@ async function decide(form: FormData, approve: boolean) {
     updateTag(CATALOG_TAG);
     updateTag(courseTag(courseId));
   }
+  notifyCourseOwner(approve ? "approved" : "changes", courseId, user.id, notes);
   redirect(`/review?msg=${approve ? "approved" : "changes-requested"}`);
 }
 

@@ -36,6 +36,7 @@
 | Offline progress goes only to the account that made it | each queued update carries that key and is sent only while the same person is signed in |
 | Third-party video only on request | YouTube/Vimeo players load only after "Load video", with a notice that the site may set cookies; YouTube uses the privacy-enhanced domain |
 | Take-down reasons are private | stored only in `AuditLog`; shown to platform admins on `/admin/courses`; learners and owners see only that the course is unavailable |
+| Course owners are told about decisions on their course | transactional email (no opt-out needed, no marketing) when a reviewer approves or requests changes, and when an admin takes the course down or puts it back. Sent in the owner's saved language; contains the course title, a link and the reviewer's notes or the admin's optional message, never the private take-down reason. Nothing is sent for courses with no owner or for a person's own action. Sent through the mail provider (`src/server/notify.ts`), best effort |
 | Taken-down courses leave devices | saved offline copies are deleted when the device next checks in (at most hourly, online); the same check removes copies whose source licence no longer allows offline storage |
 | No ads, no tracking scripts | none included; keep it that way |
 

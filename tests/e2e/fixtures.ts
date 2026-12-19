@@ -273,6 +273,10 @@ export function removeCourses(ids: string[]) {
   return withDb((c) => c.query(`DELETE FROM "Course" WHERE id = ANY($1)`, [ids]));
 }
 
+export function setUserLocale(email: string, locale: string) {
+  return withDb((c) => c.query(`UPDATE "user" SET locale = $2 WHERE email = $1`, [email, locale]));
+}
+
 export function userLocale(email: string) {
   return withDb(async (c) => (await c.query(`SELECT locale FROM "user" WHERE email = $1`, [email])).rows[0]?.locale as string | undefined);
 }

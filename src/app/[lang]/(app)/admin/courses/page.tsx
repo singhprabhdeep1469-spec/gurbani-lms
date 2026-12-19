@@ -7,7 +7,7 @@ import { getT, uiLocale } from "@/i18n/server";
 import { can } from "@/lib/auth/rbac";
 import { pickText } from "@/lib/localized";
 import { requirePermission } from "@/server/session";
-import { coursesForAdmin, MAX_REASON, type CourseFilter } from "@/server/takedown";
+import { coursesForAdmin, MAX_OWNER_MESSAGE, MAX_REASON, type CourseFilter } from "@/server/takedown";
 import { restore, takeDown } from "./actions";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -63,13 +63,19 @@ export default async function AdminCoursesPage({ searchParams }: PageProps<"/[la
                   </p>
                 )}
                 {c.status === "PUBLISHED" && (
-                  <form action={takeDown} className="flex flex-wrap items-end gap-2">
+                  <form action={takeDown} className="space-y-2">
                     <input type="hidden" name="courseId" value={c.id} />
                     <input type="hidden" name="show" value={filter} />
-                    <label className="flex-1 text-sm">
+                    <label className="block text-sm">
                       {t.adminCourses.reason}
                       <input name="reason" required maxLength={MAX_REASON} className={`${inputCls} mt-1`} aria-label={`${t.adminCourses.reason}: ${title}`} />
                     </label>
+                    {c.owner && (
+                      <label className="block text-sm">
+                        {t.adminCourses.ownerMessage}
+                        <textarea name="ownerMessage" rows={2} maxLength={MAX_OWNER_MESSAGE} className={`${inputCls} mt-1`} aria-label={`${t.adminCourses.ownerMessage}: ${title}`} />
+                      </label>
+                    )}
                     <button className={btnSecondary}>{t.adminCourses.takeDown}</button>
                   </form>
                 )}

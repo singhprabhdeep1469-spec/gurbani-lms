@@ -1,15 +1,20 @@
 import { expect, test } from "@playwright/test";
 import { generateVerificationCode } from "../../src/lib/certificates";
-import { auditActions, cleanup, enrolWithCertificate, insertPublishedCourse } from "./fixtures";
-import { grantRoleCli, signUpAndOnboard } from "./helpers";
+import { auditActions, cleanup, enrolWithCertificate, insertPublishedCourse, setUserLocale } from "./fixtures";
+import { readFile } from "node:fs/promises";
+import { grantRoleCli, mailFile, signUpAndOnboard } from "./helpers";
 
 const run = String(Date.now());
 const prefix = `e2e-td-${run}`;
 const code = generateVerificationCode();
 let ids: Awaited<ReturnType<typeof insertPublishedCourse>>;
 
+const ownerEmail = `${prefix}-owner@example.test`;
+const ownerMail = () => readFile(mailFile(ownerEmail), "utf8").catch(() => "");
+
 test.beforeAll(async () => {
-  ids = await insertPublishedCourse(`td${run}`, `${prefix}-owner@example.test`);
+  ids = await insertPublishedCourse(`td${run}`, ownerEmail);
+  await setUserLocale(ownerEmail, "pa");
 });
 test.afterAll(() => cleanup("e2e-td-"));
 
@@ -46,8 +51,18 @@ test("a platform admin takes a course down and puts it back; learners keep their
   await row.getByRole("button", { name: "Take down" }).click();
   await expect(admin.getByTestId("admin-msg")).toHaveCount(0); // blocked by the required reason
   await row.getByLabel(`Reason (private): ${title}`).fill("Wrong translation attribution in lesson 2");
+  await row.getByLabel(`Message to the course owner (optional, sent by email): ${title}`).fill("Please check who translated lesson 2.");
   await row.getByRole("button", { name: "Take down" }).click();
   await expect(admin.getByTestId("admin-msg")).toHaveText("Course taken down. Learners can no longer open it.");
+
+  // The owner is emailed in their language (Punjabi, with English underneath), with the
+  // admin's message but never the private reason.
+  await expect.poll(ownerMail).toContain("ਤੁਹਾਡਾ ਕੋਰਸ ਹਟਾ ਦਿੱਤਾ ਗਿਆ");
+  const downMail = await ownerMail();
+  expect(downMail).toContain("Your course was taken down");
+  expect(downMail).toContain("Please check who translated lesson 2.");
+  expect(downMail).toContain(`/teach/courses/${ids.course}`);
+  expect(downMail).not.toContain("Wrong translation attribution");
   await expect(admin.getByTestId("admin-course").filter({ hasText: title })).toHaveCount(0);
   await admin.getByRole("link", { name: "Taken down" }).click();
   await expect(admin.getByTestId("admin-course").filter({ hasText: title })).toContainText("Wrong translation attribution in lesson 2");
@@ -77,12 +92,13 @@ test("a platform admin takes a course down and puts it back; learners keep their
   // Put back: published again, without a new review.
   await admin.getByTestId("admin-course").filter({ hasText: title }).getByRole("button", { name: "Put back" }).click();
   await expect(admin.getByTestId("admin-msg")).toHaveText("The course is published again.");
+  await expect.poll(ownerMail).toContain("ਤੁਹਾਡਾ ਕੋਰਸ ਦੁਬਾਰਾ ਪ੍ਰਕਾਸ਼ਿਤ ਹੋ ਗਿਆ");
   await learner.goto(`/courses/${ids.slug}`);
   await expect(learner.getByRole("heading", { level: 1, name: title })).toBeVisible();
 
   const log = await auditActions(ids.course);
   expect(log.map((l) => l.action)).toEqual(["course.takeDown", "course.restore"]);
-  expect(log[0].meta).toEqual({ reason: "Wrong translation attribution in lesson 2" });
+  expect(log[0].meta).toEqual({ reason: "Wrong translation attribution in lesson 2", ownerMessage: "Please check who translated lesson 2." });
   await learnerCtx.close();
   await adminCtx.close();
 });

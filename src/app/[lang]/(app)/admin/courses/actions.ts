@@ -18,7 +18,7 @@ async function run(fn: () => Promise<void>, ok: string, filter: FormDataEntryVal
 
 export async function takeDown(form: FormData) {
   const user = await requirePermission("course.editAny");
-  await run(() => takeDownCourse(user, String(form.get("courseId") ?? ""), String(form.get("reason") ?? "")), "taken-down", form.get("show"));
+  await run(() => takeDownCourse(user, String(form.get("courseId") ?? ""), String(form.get("reason") ?? ""), String(form.get("ownerMessage") ?? "")), "taken-down", form.get("show"));
 }
 
 export async function restore(form: FormData) {

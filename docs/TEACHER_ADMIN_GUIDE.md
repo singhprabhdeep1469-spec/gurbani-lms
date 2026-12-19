@@ -85,7 +85,8 @@ Read the full preview and check:
 - Quiz answers and vocabulary meanings are correct, and any Gurbani word in them comes from a sourced line.
 
 **Approve and publish** makes the course public immediately. **Request changes** needs a
-note for the author. If you're unsure about a religious point, request changes and ask a
+note for the author. Either way the course owner gets an email, in their language, with your
+notes exactly as you wrote them, so write them for the author to read. If you're unsure about a religious point, request changes and ask a
 Giani. Don't approve while you're in doubt. Every decision is saved in the audit log.
 
 ## Learner progress (what learners see)
@@ -180,8 +181,10 @@ certificates. Platform admins can:
 - **Put back** a taken-down course. It is published again as it was; archived courses can't be
   edited, so no new review is needed. To change it, put it back and use "Revise".
 - The reason is private. It appears on this page and in the audit log (`course.takeDown`,
-  `course.restore`), never to learners or the course owner. Tell the owner yourself if needed:
-  the app doesn't notify them yet.
+  `course.restore`), never to learners or the course owner.
+- The course owner is emailed when their course is taken down and when it is put back. To tell
+  them why, write a separate **Message to the course owner**: it is sent as written and also
+  kept in the audit log. Leave it empty and the email says no message was added.
 
 Use it for urgent problems (a Gurbani reference or attribution that is wrong, a licence that
 was withdrawn, a complaint). For ordinary changes the owner should use "Revise".
