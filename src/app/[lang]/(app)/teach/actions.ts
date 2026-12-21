@@ -252,9 +252,11 @@ async function validatedBlock(form: FormData, returnTo: string) {
     const d = parsed.data as { referenceAudioId?: string; reciter?: string };
     if (d.referenceAudioId) {
       // The reciter's name always comes from the upload record, never from the form.
-      const asset = await db.audioAsset.findUnique({ where: { id: d.referenceAudioId }, select: { kind: true, reciter: true } });
-      if (asset?.kind !== "LESSON" || !asset.reciter) back(returnTo, "invalid", "Reference recording not found");
-      d.reciter = asset.reciter;
+      const asset = await db.audioAsset.findUnique({ where: { id: d.referenceAudioId }, select: { kind: true, reciter: true, uploadedById: true } });
+      // A recording whose uploader deleted their account has no name any more (see deleteUserAccount).
+      if (asset?.kind !== "LESSON" || (!asset.reciter && asset.uploadedById)) back(returnTo, "invalid", "Reference recording not found");
+      if (asset.reciter) d.reciter = asset.reciter;
+      else delete d.reciter;
     }
   }
   if (type.data === "SHABAD" || type.data === "RECITATION") {
