@@ -191,10 +191,15 @@ was withdrawn, a complaint). For ordinary changes the owner should use "Revise".
 
 ## When a teacher deletes their account (admins)
 
-- Courses that were never published are deleted with the account.
+- Courses that were never published, and that no learner is enrolled in or holds a
+  certificate for, are deleted with the account.
 - Courses that were ever published stay, so learners keep their progress and certificates.
-  They no longer have an owner: reviewers see "a former teacher (account deleted)", and only
+  So does a course that was under revision (back in draft) when the teacher left, if it has
+  learners. They no longer have an owner: reviewers see "a former teacher (account deleted)", and only
   platform admins can revise them. The audit log records `course.ownerDeleted` for each.
+- Reference recordings the teacher uploaded keep playing in those courses, but the
+  reciter's name is removed, so learners no longer see "Recorded by …". If the reciter was
+  someone else who should still be credited, upload the recording again with their name.
 - The teacher's own account page lists which courses will be deleted and which kept before
   they confirm. If they want a published course taken down, take it down for them first (Admin → Courses).
 - The two-person rule still applies: an admin who revises such a course and submits it can't
