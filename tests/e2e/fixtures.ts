@@ -191,3 +191,130 @@ export function insertExpiredRecording(userEmail: string) {
     return { id, file };
   });
 }
+
+/** A placeholder line from its own source, with the source's offline permission set as given. */
+export function insertSourcedLine(id: string, allowOffline: boolean) {
+  const sourceId = `e2e-src-${id}`;
+  return withDb(async (c) => {
+    await c.query(
+      `INSERT INTO "ContentSource" (id, key, provider, kind, attribution, "licenseStatus", "allowOffline")
+       VALUES ($1, $2, 'E2E fixture', 'GURBANI_TEXT', $3, 'VERIFIED_ALLOWED', $4)`,
+      [sourceId, `e2e:${id}`, `E2E source ${id}`, allowOffline],
+    );
+    await c.query(`INSERT INTO "GurbaniShabad" (id, "sourceId", "angStart", "angEnd") VALUES ($1, $2, 997, 997)`, [`${id}:shabad`, sourceId]);
+    await c.query(
+      `INSERT INTO "GurbaniLine" (id, "sourceId", "shabadId", ang, "orderInShabad", gurmukhi, checksum)
+       VALUES ($1, $2, $3, 997, 1, '[test fixture line, not Gurbani]', 'fixture')`,
+      [`${id}:line`, sourceId, `${id}:shabad`],
+    );
+    return { lineId: `${id}:line`, attribution: `E2E source ${id}` };
+  });
+}
+
+export function removeSourcedLine(id: string) {
+  return withDb(async (c) => {
+    await c.query(`DELETE FROM "GurbaniLine" WHERE id = $1`, [`${id}:line`]);
+    await c.query(`DELETE FROM "GurbaniShabad" WHERE id = $1`, [`${id}:shabad`]);
+    await c.query(`DELETE FROM "ContentSource" WHERE id = $1`, [`e2e-src-${id}`]);
+  });
+}
+
+/** Appends a scripture block showing the given line to a lesson. */
+export function addShabadBlock(lessonId: string, lineId: string) {
+  return withDb((c) =>
+    c.query(
+      `INSERT INTO "LessonBlock" (id, "lessonId", position, type, "contentKind", data) VALUES ($1, $2, 2, 'SHABAD', 'SCRIPTURE', $3)`,
+      [`${lessonId}-shabad`, lessonId, JSON.stringify({ lineIds: [lineId] })],
+    ),
+  );
+}
+
+/** Appends a YouTube video block to a lesson. */
+export function addVideoBlock(lessonId: string) {
+  return withDb((c) =>
+    c.query(
+      `INSERT INTO "LessonBlock" (id, "lessonId", position, type, "contentKind", data) VALUES ($1, $2, 3, 'VIDEO', 'TEACHING', $3)`,
+      [`${lessonId}-video`, lessonId, JSON.stringify({ url: "https://www.youtube.com/watch?v=e2eTestVid0", title: { en: "Test video" }, transcript: { en: "Test transcript" } })],
+    ),
+  );
+}
+
+/** For account deletion: a draft and a published course owned by an existing user, with a learner and a past review. */
+export function insertOwnedCourses(run: string, ownerEmail: string, learnerEmail: string) {
+  const ids = { draft: `e2e-del-draft-${run}`, published: `e2e-del-pub-${run}`, review: `e2e-del-rr-${run}`, learner: `e2e-del-learner-${run}` };
+  return withDb(async (c) => {
+    const { rows } = await c.query(`SELECT id FROM "user" WHERE email = $1`, [ownerEmail]);
+    const owner = rows[0].id as string;
+    for (const [id, published] of [[ids.draft, false], [ids.published, true]] as const) {
+      await c.query(
+        `INSERT INTO "Course" (id, slug, title, summary, status, "ownerId", "publishedAt", "updatedAt")
+         VALUES ($1, $1, $2, '{"en":"x"}', $3, $4, $5, now())`,
+        [id, JSON.stringify({ en: published ? `Published ${run}` : `Draft ${run}` }), published ? "PUBLISHED" : "DRAFT", owner, published ? new Date() : null],
+      );
+    }
+    await c.query(`INSERT INTO "ReviewRequest" (id, "courseId", "submittedById", decision, "decidedAt") VALUES ($1, $2, $3, 'PUBLISHED', now())`, [ids.review, ids.published, owner]);
+    await c.query(`INSERT INTO "user" (id, name, email, "updatedAt") VALUES ($1, 'Learner', $2, now())`, [ids.learner, learnerEmail]);
+    await c.query(`INSERT INTO "Enrollment" (id, "userId", "courseId") VALUES ($1, $2, $3)`, [`${ids.learner}-enr`, ids.learner, ids.published]);
+    return ids;
+  });
+}
+
+export function courseOwnership(ids: { draft: string; published: string; review: string; learner: string }) {
+  return withDb(async (c) => ({
+    draft: (await c.query(`SELECT 1 FROM "Course" WHERE id = $1`, [ids.draft])).rowCount,
+    published: (await c.query(`SELECT "ownerId", status FROM "Course" WHERE id = $1`, [ids.published])).rows[0],
+    review: (await c.query(`SELECT "submittedById" FROM "ReviewRequest" WHERE id = $1`, [ids.review])).rows[0],
+    enrolments: (await c.query(`SELECT 1 FROM "Enrollment" WHERE "courseId" = $1`, [ids.published])).rowCount,
+  }));
+}
+
+/** Removes courses by id (for courses whose owner was deleted, which `cleanup` can't find). */
+export function removeCourses(ids: string[]) {
+  return withDb((c) => c.query(`DELETE FROM "Course" WHERE id = ANY($1)`, [ids]));
+}
+
+export function setUserLocale(email: string, locale: string) {
+  return withDb((c) => c.query(`UPDATE "user" SET locale = $2 WHERE email = $1`, [email, locale]));
+}
+
+export function userLocale(email: string) {
+  return withDb(async (c) => (await c.query(`SELECT locale FROM "user" WHERE email = $1`, [email])).rows[0]?.locale as string | undefined);
+}
+
+/** Enrols an existing user and issues them a certificate directly (for take-down tests). */
+export function enrolWithCertificate(email: string, courseId: string, code: string) {
+  return withDb(async (c) => {
+    const { rows } = await c.query(`SELECT id FROM "user" WHERE email = $1`, [email]);
+    const userId = rows[0].id as string;
+    await c.query(`INSERT INTO "Enrollment" (id, "userId", "courseId") VALUES ($1, $2, $3)`, [`${userId}-enr`, userId, courseId]);
+    await c.query(`INSERT INTO "Certificate" (id, "userId", "courseId", "verificationCode", "nameOnCertificate") VALUES ($1, $2, $3, $4, 'Test Learner')`, [`${userId}-cert`, userId, courseId, code]);
+  });
+}
+
+export function auditActions(entityId: string) {
+  return withDb(async (c) => (await c.query(`SELECT action, meta FROM "AuditLog" WHERE "entityId" = $1 ORDER BY "createdAt"`, [entityId])).rows);
+}
+
+/** Adds a one-question quiz to a lesson, and returns its block id. */
+export function addQuizBlock(lessonId: string, title: string) {
+  const blockId = `${lessonId}-quiz`;
+  return withDb(async (c) => {
+    await c.query(`INSERT INTO "LessonBlock" (id, "lessonId", position, type, "contentKind", data) VALUES ($1, $2, 5, 'QUIZ', 'TEACHING', $3)`,
+      [blockId, lessonId, JSON.stringify({ title: { en: title } })]);
+    await c.query(`INSERT INTO "QuizQuestion" (id, "blockId", position, type, prompt, options, answer) VALUES ($1, $2, 1, 'MCQ', $3, $4, $5)`,
+      [`${blockId}-q1`, blockId, JSON.stringify({ en: "Q?" }), JSON.stringify([{ id: "a", text: { en: "A" } }, { id: "b", text: { en: "B" } }]), JSON.stringify("a")]);
+    return blockId;
+  });
+}
+
+/** Sets a user's display name, enrols them and records quiz attempts, all directly. */
+export function setUpLearner(email: string, name: string, courseId: string, attempts: [string, number][] = [], enrol = true) {
+  return withDb(async (c) => {
+    const { rows } = await c.query(`UPDATE "user" SET name = $2 WHERE email = $1 RETURNING id`, [email, name]);
+    const userId = rows[0].id as string;
+    if (enrol) await c.query(`INSERT INTO "Enrollment" (id, "userId", "courseId") VALUES ($1, $2, $3) ON CONFLICT DO NOTHING`, [`${userId}-enr-${courseId}`, userId, courseId]);
+    for (const [i, [blockId, score]] of attempts.entries()) {
+      await c.query(`INSERT INTO "QuizAttempt" (id, "userId", "blockId", answers, score) VALUES ($1, $2, $3, '{}', $4)`, [`${userId}-qa-${i}`, userId, blockId, score]);
+    }
+  });
+}

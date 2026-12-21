@@ -3,6 +3,7 @@ import { format, type Messages } from "@/i18n";
 import { videoEmbed } from "@/lib/blocks";
 import { pickText } from "@/lib/localized";
 import { Suspense } from "react";
+import { ClickToLoadVideo } from "@/components/offline/click-to-load-video";
 import { getLinesForDisplay, type DisplayLine } from "@/server/gurbani";
 import { getQuizzesForDisplay } from "@/server/quiz";
 import { ReflectionArea } from "./assignment-block";
@@ -48,7 +49,7 @@ function ShabadLines({ lineIds, lines, t }: { lineIds: string[]; lines: Map<stri
     <div className="space-y-4">
       {found.map((line) => (
         <figure key={line.id} className="space-y-1">
-          <blockquote lang="pa" className="text-2xl leading-relaxed" style={{ fontFamily: "'Noto Sans Gurmukhi', var(--font-sans)" }}>
+          <blockquote lang="pa" className="text-2xl leading-relaxed" style={{ fontFamily: "var(--font-gurmukhi)" }}>
             {line.gurmukhi}
           </blockquote>
           {line.transliterations.map((tr, i) => (
@@ -126,7 +127,7 @@ export async function LessonBlocks({
                   <div className="space-y-3 rounded-md border border-border p-4">
                     <p className="text-sm font-medium">{t.recitation.readThis}</p>
                     {typeof d.practiceText === "string" && (
-                      <p lang="pa" className="whitespace-pre-line text-3xl leading-relaxed" style={{ fontFamily: "'Noto Sans Gurmukhi', var(--font-sans)" }} data-testid="practice-text">
+                      <p lang="pa" className="whitespace-pre-line text-3xl leading-relaxed" style={{ fontFamily: "var(--font-gurmukhi)" }} data-testid="practice-text">
                         {d.practiceText}
                       </p>
                     )}
@@ -167,7 +168,7 @@ export async function LessonBlocks({
                   <h3 className="font-medium">{title}</h3>
                   <div className="mt-2 aspect-video w-full overflow-hidden rounded-md bg-black">
                     {embed.kind === "iframe" ? (
-                      <iframe src={embed.src} title={title} loading="lazy" allow="encrypted-media; picture-in-picture" allowFullScreen className="h-full w-full" />
+                      <ClickToLoadVideo src={embed.src} title={title} loadLabel={t.offline.loadVideo} notice={format(t.offline.videoNotice, { host: new URL(embed.src).hostname })} />
                     ) : (
                       <video controls preload="none" src={embed.src} className="h-full w-full">
                         {typeof d.captionsUrl === "string" && <track kind="captions" src={d.captionsUrl} default />}

@@ -6,7 +6,7 @@ export function TermView({ term, t, large = false }: { term: ResolvedTerm | null
   if (!term) return <span className="text-muted">{t.quiz.wordNotAvailable}</span>;
   return (
     <span className="inline-flex flex-col">
-      <span lang="pa" className={large ? "text-4xl" : "text-xl"} style={{ fontFamily: "'Noto Sans Gurmukhi', var(--font-sans)" }}>
+      <span lang="pa" className={large ? "text-4xl" : "text-xl"} style={{ fontFamily: "var(--font-gurmukhi)" }}>
         {term.text}
       </span>
       {term.gurbani && (

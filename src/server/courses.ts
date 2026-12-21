@@ -168,3 +168,13 @@ export async function nextPosition(model: Positioned, parent: Record<string, str
   const agg = await delegate.aggregate({ where: parent, _max: { position: true } });
   return (agg._max.position ?? 0) + 1;
 }
+
+/** Who sent the course's open review request, if anyone (for the two-person rule). */
+export async function openSubmitterId(courseId: string): Promise<string | null> {
+  const open = await db.reviewRequest.findFirst({
+    where: { courseId, decidedAt: null },
+    orderBy: { createdAt: "desc" },
+    select: { submittedById: true },
+  });
+  return open?.submittedById ?? null;
+}

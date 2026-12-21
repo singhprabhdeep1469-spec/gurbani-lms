@@ -1,4 +1,5 @@
 "use client";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useRef, useState } from "react";
 import { btnPrimary, btnSecondary } from "@/components/forms";
@@ -19,7 +20,7 @@ export function ReferencePlayer({
       <audio ref={ref} controls preload="none" src={src} className="w-full" />
       <div className="flex flex-wrap items-center gap-3 text-sm">
         {reciter && <span className="text-muted">{format(t.referenceBy, { name: reciter })}</span>}
-        <label className="ml-auto flex items-center gap-2">
+        <label className="ms-auto flex items-center gap-2">
           {t.speed}
           <select className="rounded-md border border-border bg-surface px-2 py-1" defaultValue="1" onChange={(e) => { if (ref.current) ref.current.playbackRate = Number(e.target.value); }}>
             <option value="0.75">{t.slow}</option>
@@ -125,7 +126,7 @@ export function RecitationPractice({
               {error && <p role="alert" data-testid="recitation-error" className="text-red-800 dark:text-red-300">{error}</p>}
             </div>
           ) : (
-            <a href="/sign-in" className="underline">{t.signIn}</a>
+            <Link href="/sign-in" className="underline">{t.signIn}</Link>
           )}
         </div>
       )}

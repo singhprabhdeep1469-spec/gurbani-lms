@@ -1,19 +1,20 @@
-import { format, getMessages } from "@/i18n";
+import { dateLocale, format } from "@/i18n";
 import { pickText } from "@/lib/localized";
 import type { PublicCertificate } from "@/server/certificates";
 import { qrSvg, verifyUrl } from "@/server/certificate-pdf-shared";
+import { getT, uiLocale } from "@/i18n/server";
 
-const t = getMessages("en");
-
-export const formatDate = (d: Date) => d.toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
+export const formatDate = (d: Date, locale = "en") => d.toLocaleDateString(dateLocale(locale), { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
 
 /**
  * The printable certificate. Deliberately contains no Gurbani, Ik Onkar or Khanda:
  * certificates get printed, filed and thrown away, so scripture does not belong on them.
  */
 export async function CertificateCard({ cert }: { cert: PublicCertificate }) {
+  const t = await getT();
+  const locale = await uiLocale();
   const svg = await qrSvg(cert.verificationCode);
-  const course = pickText(cert.course.title, "en");
+  const course = pickText(cert.course.title, locale);
   return (
     <article
       data-testid="certificate"
@@ -24,8 +25,8 @@ export async function CertificateCard({ cert }: { cert: PublicCertificate }) {
       <p className="mt-3 text-2xl font-bold sm:text-3xl" data-testid="certificate-name">{cert.nameOnCertificate}</p>
       <p className="mt-3">{t.certificate.completed}</p>
       <p className="mt-3 text-xl font-semibold" lang={course.lang}>{course.text}</p>
-      <p className="mt-3">{format(t.certificate.on, { date: formatDate(cert.issuedAt) })}</p>
-      <div className="mt-8 flex items-end justify-between gap-4 text-left text-xs">
+      <p className="mt-3">{format(t.certificate.on, { date: formatDate(cert.issuedAt, locale) })}</p>
+      <div className="mt-8 flex items-end justify-between gap-4 text-start text-xs">
         <div>
           <p>{t.certificate.code}: <span className="font-mono" data-testid="certificate-code">{cert.verificationCode}</span></p>
           <p className="break-all">{verifyUrl(cert.verificationCode)}</p>

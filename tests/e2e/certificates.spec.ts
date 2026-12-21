@@ -43,7 +43,7 @@ test("earn, verify, download and revoke a certificate", async ({ page, browser }
   // A name with markup is refused server-side (bypassing the browser's own checks).
   await page.getByLabel("Name to print on the certificate").fill("<b>Bad</b>");
   await page.getByLabel(/I understand that the name/).check();
-  await page.locator("form").filter({ visible: true }).evaluate((f) => f.setAttribute("novalidate", ""));
+  await page.locator("form").filter({ visible: true, has: page.getByLabel("Name to print on the certificate") }).evaluate((f) => f.setAttribute("novalidate", ""));
   await page.getByRole("button", { name: "Make my certificate" }).click();
   await expect(page.getByTestId("certificate-error")).toContainText("2–80 letters");
 

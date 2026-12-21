@@ -68,4 +68,10 @@ describe("canReview() — two-person rule", () => {
   it("does not let a teacher review content", () => {
     expect(canReview(teacher, "u1", "u2")).toBe(false);
   });
+  it("blocks reviewing changes you submitted, even on someone else's or an ownerless course", () => {
+    expect(canReview(reviewer, "u1", "u2", "u1")).toBe(false);
+    expect(canReview(superAdmin, "a1", null, "a1")).toBe(false);
+    expect(canReview(reviewer, "u1", null, "a1")).toBe(true);
+    expect(canReview(reviewer, "u1", null)).toBe(true);
+  });
 });

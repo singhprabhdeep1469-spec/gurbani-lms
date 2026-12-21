@@ -108,12 +108,15 @@ export function canGrantRole(
 
 /**
  * Two-person rule for religious content: a reviewer can approve a course only if
- * they hold course.review AND did not author it.
+ * they hold course.review AND neither own it nor submitted the changes under review.
+ * (An author whose account was deleted leaves the owner empty; whoever then revised and
+ * submitted the course still may not approve it.)
  */
 export function canReview(
   grants: readonly RoleGrant[],
   reviewerId: string,
-  authorId: string,
+  authorId: string | null,
+  submitterId: string | null = null,
 ): boolean {
-  return can(grants, "course.review") && reviewerId !== authorId;
+  return can(grants, "course.review") && reviewerId !== authorId && reviewerId !== submitterId;
 }

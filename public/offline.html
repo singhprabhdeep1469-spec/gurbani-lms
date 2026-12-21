@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Offline · Gurbani Vidya</title>
+  <link rel="icon" href="/icons/icon.svg">
+  <style>
+    @font-face {
+      font-family: "Gurmukhi UI";
+      font-display: swap;
+      font-weight: 100 900;
+      src: url("/fonts/noto-sans-gurmukhi.woff2") format("woff2");
+      unicode-range: U+0A01-0A76, U+0964-0965, U+200C-200D, U+25CC;
+    }
+    :root { --bg: #fbf8f2; --fg: #1c1f2a; --muted: #545a6b; --accent: #1f3a8a; --border: #d9d4c7; --focus: #b45309; }
+    @media (prefers-color-scheme: dark) { :root { --bg: #12141b; --fg: #ecebe6; --muted: #b3b6c2; --accent: #93b4ff; --border: #353a48; --focus: #fbbf24; } }
+    html { font-size: 18px; }
+    body { margin: 0; background: var(--bg); color: var(--fg); font-family: "Gurmukhi UI", system-ui, "Segoe UI", Roboto, "Noto Sans", sans-serif; line-height: 1.6; }
+    main { max-width: 40rem; margin: 0 auto; padding: 2rem 1rem; }
+    h1 { font-size: 1.6rem; margin: 0 0 .25rem; }
+    h2 { font-size: 1.15rem; margin-top: 2rem; }
+    p { margin: .25rem 0; }
+    .muted { color: var(--muted); }
+    a { color: var(--accent); }
+    :focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+    ul { padding-inline-start: 1.25rem; }
+    button { font: inherit; padding: .4rem 1rem; border: 1px solid var(--border); border-radius: .4rem; background: transparent; color: inherit; cursor: pointer; margin-top: 1rem; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>You're offline</h1>
+    <p lang="pa">ਤੁਸੀਂ ਔਫ਼ਲਾਈਨ ਹੋ</p>
+    <p class="muted">This page isn't saved on this device. Courses you saved for offline use are listed below.</p>
+    <p class="muted" lang="pa">ਇਹ ਪੰਨਾ ਇਸ ਡਿਵਾਈਸ 'ਤੇ ਸੰਭਾਲਿਆ ਨਹੀਂ। ਔਫ਼ਲਾਈਨ ਵਰਤੋਂ ਲਈ ਸੰਭਾਲੇ ਕੋਰਸ ਹੇਠਾਂ ਹਨ।</p>
+
+    <h2>Saved courses <span lang="pa">· ਸੰਭਾਲੇ ਕੋਰਸ</span></h2>
+    <ul id="saved" data-testid="offline-saved-list"></ul>
+    <p id="none" class="muted" hidden>None yet. <span lang="pa">ਅਜੇ ਕੋਈ ਨਹੀਂ।</span></p>
+
+    <button type="button" onclick="location.reload()">Try again <span lang="pa">· ਦੁਬਾਰਾ ਕੋਸ਼ਿਸ਼ ਕਰੋ</span></button>
+  </main>
+  <script>
+    // Keep in step with src/lib/offline.ts.
+    (async function () {
+      var list = document.getElementById("saved");
+      var none = document.getElementById("none");
+      var found = 0;
+      try {
+        var names = await caches.keys();
+        for (var i = 0; i < names.length; i++) {
+          if (names[i].indexOf("gl-course:") !== 0) continue;
+          var res = await (await caches.open(names[i])).match("/__offline/meta.json");
+          if (!res) continue;
+          var meta = await res.json();
+          if (Date.parse(meta.expiresAt) <= Date.now()) continue;
+          var li = document.createElement("li");
+          var a = document.createElement("a");
+          a.href = "/courses/" + encodeURIComponent(meta.slug);
+          a.textContent = meta.title; // textContent: never parsed as HTML
+          li.appendChild(a);
+          list.appendChild(li);
+          found++;
+        }
+      } catch (e) { /* storage unavailable */ }
+      if (!found) none.hidden = false;
+    })();
+  </script>
+</body>
+</html>

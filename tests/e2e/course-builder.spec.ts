@@ -1,6 +1,7 @@
 import { expect, test, type Page } from "@playwright/test";
 import { cleanup, FIXTURE, insertFixtureLine, removeFixtureLine } from "./fixtures";
-import { grantRoleCli, signUpAndOnboard } from "./helpers";
+import { readFile } from "node:fs/promises";
+import { grantRoleCli, mailFile, signUpAndOnboard } from "./helpers";
 
 const run = Date.now();
 const prefix = `e2e-cb-${run}`;
@@ -92,6 +93,9 @@ test("teacher builds a course, reviewer approves it, learners can read it", asyn
   await reviewer.getByLabel("Notes for the author").fill("Please add a summary sentence.");
   await reviewer.getByRole("button", { name: "Request changes" }).click();
   await expect(reviewer).toHaveURL(/\/review\?msg=changes-requested/);
+  const teacherMail = () => readFile(mailFile(teacherEmail), "utf8").catch(() => "");
+  await expect.poll(teacherMail).toContain(`Changes requested: ${courseTitle}`);
+  expect(await teacherMail()).toContain("Notes from the reviewer:\nPlease add a summary sentence.");
 
   // Teacher sees the notes, resubmits; reviewer approves.
   await teacher.goto(courseUrl);
@@ -103,6 +107,7 @@ test("teacher builds a course, reviewer approves it, learners can read it", asyn
   await reviewer.goto(`/review/${courseId}`);
   await reviewer.getByRole("button", { name: "Approve and publish" }).click();
   await expect(reviewer).toHaveURL(/\/review\?msg=approved/);
+  await expect.poll(teacherMail).toContain(`Your course is published: ${courseTitle}`);
 
   // ── Anonymous learner ──
   const learner = await (await browser.newContext()).newPage();

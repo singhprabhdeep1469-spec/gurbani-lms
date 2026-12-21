@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <!-- Plain open-book mark. Deliberately contains no Gurbani, Ik Onkar or Khanda:
+       app icons get resized, cropped, badged and discarded. -->
+  <rect width="512" height="512" rx="96" fill="#1f3a8a"/>
+  <path d="M256 168c-38-26-92-34-148-26v214c56-8 110 0 148 26z" fill="#fbf8f2"/>
+  <path d="M256 168c38-26 92-34 148-26v214c-56-8-110 0-148 26z" fill="#e8e1d1"/>
+  <path d="M256 168v214" stroke="#1f3a8a" stroke-width="6"/>
+</svg>

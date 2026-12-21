@@ -61,7 +61,7 @@ Add a **Recitation practice** block to let learners read aloud and compare with 
 
 - **Text to read:** type Gurmukhi letters, words or Punjabi sentences. **Never type Gurbani**:
   for Gurbani, add verified line ids so the text comes from the source. You can use both.
-- **Reference recording (optional):** upload a file (MP3, M4A, Ogg, WebM or WAV, under 5 MB)
+- **Reference recording (optional):** upload a file (MP3, M4A, Ogg, WebM or WAV, under 4 MB)
   or record it in the browser. Name the person speaking and confirm you have the right to use
   the recording. Learners see "Recorded by <name>". A clear, unhurried santhiya-style reading works best.
 - **Learners** listen (they can slow it to 0.75×), record themselves, and press *Play reference,
@@ -85,7 +85,8 @@ Read the full preview and check:
 - Quiz answers and vocabulary meanings are correct, and any Gurbani word in them comes from a sourced line.
 
 **Approve and publish** makes the course public immediately. **Request changes** needs a
-note for the author. If you're unsure about a religious point, request changes and ask a
+note for the author. Either way the course owner gets an email, in their language, with your
+notes exactly as you wrote them, so write them for the author to read. If you're unsure about a religious point, request changes and ask a
 Giani. Don't approve while you're in doubt. Every decision is saved in the audit log.
 
 ## Learner progress (what learners see)
@@ -129,9 +130,81 @@ deleted. Once a day, either run `npm run audio:purge` on the server, or call
 host's scheduler (Vercel Cron sends GET, which also works). It also removes uploaded reference
 recordings that no lesson uses after a day.
 
+## Seeing your learners' progress (teachers)
+
+Open your course and choose **Learners** (shown once the course has been published).
+You'll see, for this course only:
+
+- how many learners have joined and how many have completed every lesson;
+- for each lesson, how many have completed it, and for each quiz, how many tried it and
+  their average best score: useful for spotting a lesson that needs more explanation;
+- each learner's lessons done, when they last completed a lesson, their best score in each
+  quiz, and whether they have a certificate.
+
+Learners are told, where they join a course and where they complete a lesson, that you can
+see this. You can't see their streaks, Sehaj Paath, vocabulary practice or other courses.
+Learners are listed by name, never ranked. Where a learner hasn't given a name, a shortened
+email (like `s•••@example.com`) is shown so you can tell people apart; the full address isn't.
+Platform admins can see this page for any course.
+
+## Languages and offline use
+
+- **Language.** Everyone can switch between English and ਪੰਜਾਬੀ with the buttons in the header.
+  The choice is remembered. A link that starts with `/pa/` (for example `/pa/courses/<slug>`)
+  opens in Punjabi, which is handy for sharing with a Punjabi-speaking class.
+- **Write Punjabi versions of your course text** in the course builder's "(Punjabi, optional)"
+  fields. Where you don't, learners using Punjabi see your English text.
+- **Saving for offline.** Learners can press "Save for offline" on a course page to read its
+  lessons without internet for 30 days. They can tick lessons complete offline; the ticks are
+  sent when they reconnect. Quizzes, reflections and sending recordings need a connection.
+  Your reference recordings are saved with the course, which is why uploading one asks you to
+  confirm offline use is allowed.
+- **A course can't be saved offline** if it shows Gurbani, a translation or a transliteration
+  from a source whose licence doesn't allow storage on learners' devices. Learners then see
+  which source. Admins record this per source (`allowOffline`) after checking the licence.
+- **Corrections.** If you fix a published course, learners' saved copies update when they
+  press "Update saved copy", or expire within 30 days.
+- **Videos** from YouTube or Vimeo show a "Load video" button first, so nothing loads from
+  those sites (and no data is used) until a learner asks.
+
+## Taking a course down (platform admins)
+
+**Admin → Courses** (`/admin/courses`) lists every course with its owner, learners and
+certificates. Platform admins can:
+
+- **Take down** a published course, with a reason. It disappears from learners at once:
+  the catalog, lesson pages and the dashboard. Nothing is deleted: enrolments, progress and
+  certificates are kept, certificates still verify, and learners can still open and print
+  certificates they already have (their dashboard lists them). No new certificates are issued.
+  Saved offline copies are removed the next time a learner's device is online (checked
+  hourly). Until then a device that stays offline can still show its saved copy.
+- **Put back** a taken-down course. It is published again as it was; archived courses can't be
+  edited, so no new review is needed. To change it, put it back and use "Revise".
+- The reason is private. It appears on this page and in the audit log (`course.takeDown`,
+  `course.restore`), never to learners or the course owner.
+- The course owner is emailed when their course is taken down and when it is put back. To tell
+  them why, write a separate **Message to the course owner**: it is sent as written and also
+  kept in the audit log. Leave it empty and the email says no message was added.
+
+Use it for urgent problems (a Gurbani reference or attribution that is wrong, a licence that
+was withdrawn, a complaint). For ordinary changes the owner should use "Revise".
+
+## When a teacher deletes their account (admins)
+
+- Courses that were never published are deleted with the account.
+- Courses that were ever published stay, so learners keep their progress and certificates.
+  They no longer have an owner: reviewers see "a former teacher (account deleted)", and only
+  platform admins can revise them. The audit log records `course.ownerDeleted` for each.
+- The teacher's own account page lists which courses will be deleted and which kept before
+  they confirm. If they want a published course taken down, take it down for them first (Admin → Courses).
+- The two-person rule still applies: an admin who revises such a course and submits it can't
+  approve it themselves; another reviewer must.
+
 ## Known limitations (this release)
 
-- Teachers can't yet see their learners' progress. That comes with cohorts.
+- The Punjabi interface text is a draft and still needs checking by a fluent speaker (see TRANSLATING.md).
+- Offline: only lessons and their reference recordings are saved; the dashboard, practice,
+  quizzes and Sehaj Paath need a connection.
 
 - The Gurbani library browser arrives in the next release. Until then a Gurbani passage
   can only be added by line id, and the library is empty until a source licence is verified.
